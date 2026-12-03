@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GorokZQ — Software Engineered for Measurable ROI</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F8F9FB',
+            slateSurface: '#F1F5F9',
+            obsidian: '#0B1221',
+            slateMuted: '#475569',
+            hairline: 'rgba(11, 18, 33, 0.08)',
+            forest: {
+              DEFAULT: '#15803D',
+              live: '#10B981',
+              hover: '#166534',
+              soft: '#ECFDF5',
+              border: '#BBF7D0',
+            },
+            amberAccent: '#D97706',
+          },
+          boxShadow: {
+            'card-subtle': '0 1px 2px rgba(11, 18, 33, 0.04), 0 4px 12px rgba(11, 18, 33, 0.03)',
+            'card-elevated': '0 2px 4px rgba(11, 18, 33, 0.03), 0 14px 32px -6px rgba(11, 18, 33, 0.08), 0 28px 56px -14px rgba(11, 18, 33, 0.07)',
+            'card-hover': '0 6px 12px rgba(11, 18, 33, 0.05), 0 22px 44px -8px rgba(11, 18, 33, 0.11)',
+            'nav-pill': '0 4px 20px -2px rgba(11, 18, 33, 0.08), 0 12px 32px -6px rgba(11, 18, 33, 0.06)',
+            'btn-obsidian': '0 1px 2px rgba(11, 18, 33, 0.14), 0 8px 20px -4px rgba(11, 18, 33, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ===================================================================== */
+    /* BASE & ARCHITECTURAL FOUNDATION                                       */
+    /* ===================================================================== */
+    :root {
+      --obsidian: #0B1221;
+      --forest: #15803D;
+      --forest-live: #10B981;
+      --alabaster: #F8F9FB;
+      --hairline: rgba(11, 18, 33, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      background-color: #F8F9FB;
+      color: #0B1221;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fluid Architectural Typography */
+    .hero-title-fluid {
+      font-size: clamp(2rem, 5.2vw, 3.4rem);
+      line-height: 1.07;
+    }
+
+    .section-title-fluid {
+      font-size: clamp(1.625rem, 3.6vw, 2.35rem);
+      line-height: 1.15;
+    }
+
+    .kpi-value-fluid {
+      font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+    }
+
+    /* Static CSS Dotted Fallback + Subtle Architectural Texture */
+    .bg-dot-architectural {
+      background-color: #F8F9FB;
+      background-image: radial-gradient(rgba(11, 18, 33, 0.11) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      position: relative;
+    }
+
+    .bg-dot-vignette::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 88% 72% at 50% 35%, transparent 38%, #F8F9FB 100%);
+      z-index: 1;
+    }
+
+    /* Interactive Canvas Matrix Layer */
+    .dot-matrix-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===================================================================== */
+    /* 1. SCROLL PROGRESS HAIRLINE & MORPHING NAVBAR                         */
+    /* ===================================================================== */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, #15803D 0%, #10B981 100%);
+      z-index: 60;
+      will-change: width;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+    }
+
+    #siteHeader {
+      transition: padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #navContainer {
+      transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-radius 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.35s ease,
+                  border-color 0.35s ease,
+                  padding 0.35s ease;
+    }
+
+    #siteHeader.scrolled {
+      padding-top: 10px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    #siteHeader.scrolled #navContainer {
+      max-width: 72rem;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(11, 18, 33, 0.09);
+      box-shadow: 0 4px 20px -2px rgba(11, 18, 33, 0.08), 0 12px 32px -6px rgba(11, 18, 33, 0.06);
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    /* Animated Hamburger-to-X Icon */
+    .hamburger-line {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+      transform-origin: center;
+    }
+    #mobileMenuBtn.is-open .line-top {
+      transform: translateY(6px) rotate(45deg);
+    }
+    #mobileMenuBtn.is-open .line-mid {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    #mobileMenuBtn.is-open .line-bot {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    /* Spring Mobile Drawer */
+    #mobileDrawerOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #mobileDrawerOverlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mobileDrawerPanel {
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #mobileDrawerOverlay.open #mobileDrawerPanel {
+      transform: translateX(0);
+    }
+
+    /* ===================================================================== */
+    /* 2. KINETIC CLIP-MASK TYPOGRAPHY & BUTTON MICRO-INTERACTIONS           */
+    /* ===================================================================== */
+    .clip-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+    }
+
+    .clip-line-inner {
+      display: block;
+      transform: translateY(112%);
+      opacity: 0;
+      animation: clipSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    .clip-delay-1 { animation-delay: 0.08s; }
+    .clip-delay-2 { animation-delay: 0.19s; }
+    .clip-delay-3 { animation-delay: 0.30s; }
+
+    @keyframes clipSlideUp {
+      to {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    /* Magnetic Button & Diagonal Light-Sweep Hover */
+    .btn-magnetic {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .btn-magnetic::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .btn-magnetic:active {
+      transform: scale(0.97) !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-magnetic:hover::after {
+        left: 135%;
+      }
+      .tilt-card:hover .tilt-glare {
+        opacity: 1;
+      }
+      .spotlight-card:hover::before {
+        opacity: 1;
+      }
+      .spotlight-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 12px rgba(11, 18, 33, 0.05), 0 22px 44px -8px rgba(11, 18, 33, 0.11);
+        border-color: rgba(21, 128, 61, 0.32);
+      }
+    }
+
+    /* Live Radar Pulse */
+    @keyframes radarPing {
+      0% { transform: scale(1); opacity: 0.85; }
+      75%, 100% { transform: scale(2.4); opacity: 0; }
+    }
+    .radar-ping {
+      animation: radarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* ===================================================================== */
+    /* 3. 3D PERSPECTIVE TILT DASHBOARD & FLOATING SATELLITE CARDS           */
+    /* ===================================================================== */
+    .tilt-stage {
+      perspective: 1100px;
+    }
+
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      will-change: transform;
+      position: relative;
+    }
+
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        circle 280px at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      z-index: 20;
+    }
+
+    /* Floating Satellite Micro-Cards */
+    @keyframes floatGentleA {
+      0%, 100% { transform: translate3d(0, 0, 32px); }
+      50% { transform: translate3d(0, -8px, 32px); }
+    }
+
+    @keyframes floatGentleB {
+      0%, 100% { transform: translate3d(0, 0, 36px); }
+      50% { transform: translate3d(0, 7px, 36px); }
+    }
+
+    .satellite-a {
+      animation: floatGentleA 5.2s ease-in-out infinite;
+    }
+
+    .satellite-b {
+      animation: floatGentleB 6.1s ease-in-out infinite;
+      animation-delay: -1.8s;
+    }
+
+    /* SVG Self-Drawing Velocity Curve */
+    .svg-draw-path {
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .svg-draw-path.drawn {
+      stroke-dashoffset: 0;
+    }
+
+    /* ===================================================================== */
+    /* 4. INFINITE ARCHITECTURAL TELEMETRY MARQUEE                           */
+    /* ===================================================================== */
+    .marquee-wrapper {
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ===================================================================== */
+    /* 5. CURSOR-TRACKING SPOTLIGHT CARDS                                    */
+    /* ===================================================================== */
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.25s ease;
+    }
+
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        420px circle at var(--x, 50%) var(--y, 50%),
+        rgba(21, 128, 61, 0.075),
+        transparent 60%
+      );
+      z-index: 1;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(11, 18, 33, 0.05), 0 22px 44px -8px rgba(11, 18, 33, 0.11);
+      border-color: rgba(21, 128, 61, 0.32);
+    }
+
+    .spotlight-card > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ===================================================================== */
+    /* 6. SCROLL REVEAL & PROCESS TIMELINE                                   */
+    /* ===================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 85ms; }
+    .reveal-delay-2 { transition-delay: 170ms; }
+    .reveal-delay-3 { transition-delay: 255ms; }
+
+    /* Process Node Spring Bounce */
+    .process-node {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.35s ease,
+                  border-color 0.35s ease,
+                  color 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .process-card.phase-active .process-node {
+      background-color: #15803D;
+      border-color: #15803D;
+      color: #FFFFFF;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 6px rgba(21, 128, 61, 0.12);
+    }
+
+    /* ===================================================================== */
+    /* 7. ARCHITECTURAL RANGE SLIDER & SVG GAUGE                             */
+    /* ===================================================================== */
+    input[type='range'].arch-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type='range'].arch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0B1221;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 10px rgba(11, 18, 33, 0.28);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    input[type='range'].arch-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+      background: #15803D;
+    }
+
+    input[type='range'].arch-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0B1221;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 10px rgba(11, 18, 33, 0.28);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    input[type='range'].arch-slider::-moz-range-thumb:hover {
+      transform: scale(1.16);
+      background: #15803D;
+    }
+
+    /* Larger Touch-Friendly Slider Thumb on Mobile / Coarse Pointers */
+    @media (pointer: coarse) {
+      input[type='range'].arch-slider {
+        height: 8px;
+      }
+      input[type='range'].arch-slider::-webkit-slider-thumb {
+        width: 28px;
+        height: 28px;
+      }
+      input[type='range'].arch-slider::-moz-range-thumb {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ===================================================================== */
+    /* 8. FUNNEL DIRECTIONAL TRANSITIONS, SHAKE & STAMP                      */
+    /* ===================================================================== */
+    .funnel-step {
+      display: none;
+    }
+
+    .funnel-step.active {
+      display: block;
+    }
+
+    .funnel-step.slide-in-right {
+      animation: slideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .funnel-step.slide-in-left {
+      animation: slideInLeft 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    /* Checkmark Spring Pop on Selected Scope Cards */
+    .opt-check {
+      transform: scale(0.4);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    }
+    .is-selected .opt-check {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Verified Brief Stamp Animation */
+    @keyframes stampDrop {
+      0% { opacity: 0; transform: scale(1.75) rotate(-14deg); }
+      65% { opacity: 1; transform: scale(0.94) rotate(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+    }
+    .verified-stamp {
+      animation: stampDrop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ===================================================================== */
+    /* 9. SPRING MODAL & FLOATING TOAST                                      */
+    /* ===================================================================== */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(24px) scale(0.96);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    #toastNotification {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+    }
+    #toastNotification.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ===================================================================== */
+    /* 10. REDUCED MOTION ACCESSIBILITY                                      */
+    /* ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .clip-line-inner, .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .svg-draw-path {
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-forest-soft selection:text-forest">
+
+  <!-- Top Scroll Progress Hairline -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. MORPHING FLOATING GLASSMORPHIC HEADER                              -->
+  <!-- ===================================================================== -->
+  <header id="siteHeader" class="sticky top-0 z-40 w-full">
+    <div id="navContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/85 backdrop-blur-md border-b border-hairline">
+      <div class="flex items-center justify-between h-16 sm:h-[72px]">
+        <!-- Brand Monogram + Wordmark -->
+        <a href="#" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-9 h-9 rounded-lg bg-obsidian flex items-center justify-center shadow-sm group-hover:bg-forest transition-colors duration-200">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 7.5L12 3.5L19 7.5V16.5L12 20.5L5 16.5V7.5Z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round"/>
+              <path d="M12 12H19M12 12V20.5M12 12L5 7.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2.2" fill="#10B981"/>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-lg font-extrabold tracking-tight text-obsidian leading-none">GorokZQ</span>
+            <span class="font-mono text-[10px] tracking-widest uppercase text-slateMuted mt-0.5">Software Architecture</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slateMuted">
+          <a href="#why-gorokzq" class="hover:text-obsidian transition-colors">Why GorokZQ</a>
+          <a href="#roi-calculator" class="hover:text-obsidian transition-colors">ROI Calculator</a>
+          <a href="#case-studies" class="hover:text-obsidian transition-colors">Case Studies</a>
+          <a href="#process" class="hover:text-obsidian transition-colors">Process</a>
+        </nav>
+
+        <!-- Primary Header CTA + Animated Mobile Drawer Trigger -->
+        <div class="flex items-center gap-2.5">
+          <a
+            href="#lead-funnel"
+            class="btn-magnetic hidden sm:inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 rounded-full bg-obsidian text-white text-xs sm:text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800"
+          >
+            <span>Book Architecture Audit</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileDrawerOverlay"
+            class="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border border-hairline bg-white text-obsidian hover:bg-alabaster active:scale-95 transition-all"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line class="hamburger-line line-top" x1="4" y1="6" x2="20" y2="6" />
+              <line class="hamburger-line line-mid" x1="4" y1="12" x2="20" y2="12" />
+              <line class="hamburger-line line-bot" x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Spring-Animated Mobile Navigation Drawer -->
+  <div id="mobileDrawerOverlay" class="fixed inset-0 z-50 lg:hidden bg-obsidian/40 backdrop-blur-sm" aria-hidden="true">
+    <div id="mobileDrawerPanel" class="ml-auto w-[85vw] max-w-xs h-full bg-white shadow-card-elevated flex flex-col justify-between p-6 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-5 mb-5 border-b border-hairline">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 7.5L12 3.5L19 7.5V16.5L12 20.5L5 16.5V7.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="2.2" fill="#10B981"/>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold tracking-tight text-obsidian">GorokZQ</span>
+          </div>
+          <button id="closeDrawerBtn" type="button" aria-label="Close navigation menu" class="w-11 h-11 flex items-center justify-center rounded-xl border border-hairline text-slateMuted hover:text-obsidian hover:bg-alabaster">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <nav class="space-y-2">
+          <a href="#why-gorokzq" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 min-h-[48px] rounded-xl text-base font-semibold text-obsidian hover:bg-alabaster transition-colors">
+            <span>Why GorokZQ</span>
+            <span class="font-mono text-xs text-slateMuted">01</span>
+          </a>
+          <a href="#roi-calculator" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 min-h-[48px] rounded-xl text-base font-semibold text-obsidian hover:bg-alabaster transition-colors">
+            <span>ROI Calculator</span>
+            <span class="font-mono text-xs text-slateMuted">02</span>
+          </a>
+          <a href="#case-studies" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 min-h-[48px] rounded-xl text-base font-semibold text-obsidian hover:bg-alabaster transition-colors">
+            <span>Case Studies</span>
+            <span class="font-mono text-xs text-slateMuted">03</span>
+          </a>
+          <a href="#process" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 min-h-[48px] rounded-xl text-base font-semibold text-obsidian hover:bg-alabaster transition-colors">
+            <span>Process</span>
+            <span class="font-mono text-xs text-slateMuted">04</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-hairline space-y-3">
+        <a href="#lead-funnel" class="mobile-nav-link btn-magnetic w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian">
+          <span>Book Architecture Audit</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <p class="text-center font-mono text-[10px] uppercase tracking-wider text-slateMuted">
+          2 Q1 Engineering Slots Open
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- 2. HERO SECTION WITH INTERACTIVE CANVAS MATRIX & 3D TILT DASHBOARD  -->
+    <!-- =================================================================== -->
+    <section id="heroSection" class="bg-dot-architectural bg-dot-vignette pt-12 pb-16 sm:pt-18 sm:pb-24 border-b border-hairline overflow-hidden">
+      <!-- Interactive Cursor-Reactive Dotted Matrix Canvas -->
+      <canvas class="dot-matrix-canvas" id="heroDotCanvas" aria-hidden="true"></canvas>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+          <!-- Left Column: Kinetic Editorial Value Proposition -->
+          <div class="lg:col-span-6">
+            <!-- Live Pulsing Radar Badge -->
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-hairline shadow-card-subtle mb-7">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="radar-ping absolute inline-flex h-full w-full rounded-full bg-forest-live"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-forest-live"></span>
+              </span>
+              <span class="font-mono text-[11px] font-medium tracking-wider uppercase text-obsidian">
+                Engineering Capacity: <span class="text-forest font-bold">2 Q1 Slots Open</span>
+              </span>
+            </div>
+
+            <!-- Staggered Clip-Mask Kinetic Headline -->
+            <h1 class="hero-title-fluid font-extrabold tracking-tight text-obsidian mb-6">
+              <span class="clip-line"><span class="clip-line-inner clip-delay-1">Software engineered</span></span>
+              <span class="clip-line"><span class="clip-line-inner clip-delay-2">for <span class="text-forest">measurable ROI</span>,</span></span>
+              <span class="clip-line"><span class="clip-line-inner clip-delay-3">not billable hours.</span></span>
+            </h1>
+
+            <!-- Concise Subheadline -->
+            <p class="text-sm sm:text-base lg:text-lg text-slateMuted leading-relaxed mb-8 max-w-xl reveal is-visible">
+              GorokZQ partners with funded startups and enterprise leaders to architect custom web platforms, modernize legacy systems, and ship mission-critical software on fixed-fee milestones with 100% IP ownership.
+            </p>
+
+            <!-- Primary Magnetic CTA & Secondary CTA -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <a
+                href="#roi-calculator"
+                class="btn-magnetic min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800"
+              >
+                <span>Estimate Project ROI</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href="#case-studies"
+                class="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 text-obsidian border border-hairline text-sm font-semibold shadow-card-subtle hover:border-slate-300 hover:bg-white active:scale-[0.98] transition-all duration-200"
+              >
+                <span>View Verified Outcomes</span>
+              </a>
+            </div>
+
+            <!-- Micro Proof Line -->
+            <div class="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slateMuted font-mono">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                Principal-Led Squads
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                Fixed-Milestone Pricing
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                SOC2-Ready Standards
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive 3D Perspective Tilt Telemetry Dashboard -->
+          <div class="lg:col-span-6 tilt-stage relative py-2 sm:py-6">
+            <!-- Floating Satellite Micro-Card A (Desktop/Tablet Top Right) -->
+            <div class="satellite-a hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -top-1 right-0 xl:-right-2 z-30">
+              <span class="w-2 h-2 rounded-full bg-forest-live"></span>
+              <div class="font-mono text-[11px]">
+                <span class="font-bold text-obsidian">Milestone 02 Shipped</span>
+                <span class="text-forest font-semibold ml-1">&bull; -14 days ahead</span>
+              </div>
+            </div>
+
+            <!-- Floating Satellite Micro-Card B (Desktop/Tablet Bottom Left) -->
+            <div class="satellite-b hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -bottom-1 left-0 xl:-left-3 z-30">
+              <svg class="w-3.5 h-3.5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span class="font-mono text-[11px] font-semibold text-obsidian">Zero Hidden Fees &bull; Fixed Scope</span>
+            </div>
+
+            <!-- Main 3D Tilting Telemetry Card -->
+            <div id="heroTiltCard" class="tilt-card bg-white rounded-2xl border border-hairline shadow-card-elevated p-5 sm:p-7">
+              <div class="tilt-glare" aria-hidden="true"></div>
+
+              <!-- Telemetry Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+                <div>
+                  <p class="font-mono text-[10px] uppercase tracking-widest text-slateMuted">GOROKZQ TELEMETRY // LIVE</p>
+                  <h2 class="text-sm sm:text-base font-bold text-obsidian mt-0.5">Engineering Velocity &amp; ROI Delta</h2>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-forest-soft border border-forest-border font-mono text-[10px] font-semibold text-forest">
+                  <span class="w-1.5 h-1.5 rounded-full bg-forest-live"></span>
+                  AUDITED FY26
+                </span>
+              </div>
+
+              <!-- 3 Live Rolling KPI Tiles -->
+              <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
+                <div class="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
+                  <p class="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-slateMuted">Velocity</p>
+                  <p class="kpi-value-fluid font-extrabold text-obsidian mt-1">
+                    <span class="counter" data-target="3.4" data-decimals="1" data-suffix="x">0.0x</span>
+                  </p>
+                  <p class="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">Faster ship</p>
+                </div>
+                <div class="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
+                  <p class="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-slateMuted">Lower TCO</p>
+                  <p class="kpi-value-fluid font-extrabold text-obsidian mt-1">
+                    <span class="counter" data-target="41" data-decimals="0" data-suffix="%">0%</span>
+                  </p>
+                  <p class="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">vs. agencies</p>
+                </div>
+                <div class="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
+                  <p class="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-slateMuted">IP Rights</p>
+                  <p class="kpi-value-fluid font-extrabold text-obsidian mt-1">
+                    <span class="counter" data-target="100" data-decimals="0" data-suffix="%">0%</span>
+                  </p>
+                  <p class="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">Day-1 owned</p>
+                </div>
+              </div>
+
+              <!-- Interactive Self-Drawing SVG Chart with Hover & Tap Tooltips -->
+              <div class="rounded-xl border border-hairline bg-white p-3.5 sm:p-4 mb-5 relative">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="font-mono text-[10px] sm:text-[11px] font-semibold text-obsidian">Cumulative ROI Lift (Tap / hover nodes)</span>
+                  <div class="flex items-center gap-3 font-mono text-[10px]">
+                    <span class="flex items-center gap-1 text-forest font-semibold">
+                      <span class="w-2 h-2 rounded-full bg-forest"></span> GorokZQ
+                    </span>
+                    <span class="flex items-center gap-1 text-slateMuted">
+                      <span class="w-2 h-2 rounded-full bg-slate-300"></span> Legacy Agency
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Interactive Tooltip Popover -->
+                <div id="chartTooltip" class="hidden absolute z-30 pointer-events-none px-3 py-2 rounded-lg bg-obsidian text-white shadow-card-elevated font-mono text-[10px] leading-relaxed">
+                  <div id="ttMonth" class="text-forest-live font-bold mb-0.5">MONTH 03</div>
+                  <div id="ttDelta">Velocity: +240% | Cost: -38%</div>
+                </div>
+
+                <svg id="heroVelocitySvg" viewBox="0 0 440 148" class="w-full h-auto overflow-visible" aria-label="Interactive engineering velocity chart">
+                  <!-- Gridlines -->
+                  <line x1="0" y1="24" x2="440" y2="24" stroke="#F1F5F9" stroke-width="1" />
+                  <line x1="0" y1="58" x2="440" y2="58" stroke="#F1F5F9" stroke-width="1" />
+                  <line x1="0" y1="92" x2="440" y2="92" stroke="#F1F5F9" stroke-width="1" />
+                  <line x1="0" y1="126" x2="440" y2="126" stroke="#E2E8F0" stroke-width="1" />
+
+                  <!-- Agency Baseline Curve -->
+                  <path
+                    d="M 14 122 C 95 117, 175 108, 255 98 C 335 90, 385 85, 426 80"
+                    fill="none"
+                    stroke="#CBD5E1"
+                    stroke-width="2"
+                    stroke-dasharray="4 4"
+                  />
+
+                  <!-- Soft Area Fill -->
+                  <defs>
+                    <linearGradient id="emeraldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#15803D" stop-opacity="0.16" />
+                      <stop offset="100%" stop-color="#15803D" stop-opacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 14 122 C 84 108, 152 76, 228 52 C 302 29, 366 19, 426 12 L 426 126 L 14 126 Z"
+                    fill="url(#emeraldAreaGrad)"
+                  />
+
+                  <!-- Self-Drawing GorokZQ Curve -->
+                  <path
+                    id="gorokVelocityPath"
+                    class="svg-draw-path"
+                    d="M 14 122 C 84 108, 152 76, 228 52 C 302 29, 366 19, 426 12"
+                    fill="none"
+                    stroke="#15803D"
+                    stroke-width="2.75"
+                    stroke-linecap="round"
+                  />
+
+                  <!-- Interactive Hover Nodes -->
+                  <g class="chart-node cursor-pointer" data-month="MONTH 01 — BLUEPRINT" data-delta="Velocity: 1.8x | Arch Risk: -90%">
+                    <circle cx="115" cy="89" r="12" fill="transparent" />
+                    <circle cx="115" cy="89" r="4.5" fill="#FFFFFF" stroke="#15803D" stroke-width="2.2" />
+                  </g>
+                  <g class="chart-node cursor-pointer" data-month="MONTH 02 — CORE BUILD" data-delta="Velocity: 2.6x | Cost Delta: -34%">
+                    <circle cx="228" cy="52" r="12" fill="transparent" />
+                    <circle cx="228" cy="52" r="4.5" fill="#FFFFFF" stroke="#15803D" stroke-width="2.2" />
+                  </g>
+                  <g class="chart-node cursor-pointer" data-month="MONTH 03 — HARDENING" data-delta="Velocity: 3.1x | Cost Delta: -39%">
+                    <circle cx="336" cy="24" r="12" fill="transparent" />
+                    <circle cx="336" cy="24" r="4.5" fill="#FFFFFF" stroke="#15803D" stroke-width="2.2" />
+                  </g>
+                  <g class="chart-node cursor-pointer" data-month="LAUNCH — ROI POSITIVE" data-delta="Velocity: 3.4x | Net TCO: -41%">
+                    <circle cx="426" cy="12" r="14" fill="transparent" />
+                    <circle cx="426" cy="12" r="5.5" fill="#15803D" stroke="#FFFFFF" stroke-width="2.2" />
+                  </g>
+
+                  <!-- X-Axis Labels -->
+                  <text x="14" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B">M01</text>
+                  <text x="115" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B" text-anchor="middle">M02</text>
+                  <text x="228" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B" text-anchor="middle">M03</text>
+                  <text x="336" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#64748B" text-anchor="middle">M04</text>
+                  <text x="426" y="142" font-family="JetBrains Mono, monospace" font-size="9" fill="#0B1221" font-weight="700" text-anchor="end">LAUNCH</text>
+                </svg>
+              </div>
+
+              <!-- Telemetry Footer -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-xs">
+                <span class="font-semibold text-obsidian flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-forest-live shrink-0"></span>
+                  96.4% On-Time Milestone Delivery
+                </span>
+                <span class="font-mono text-[11px] text-slateMuted">48 Prod Launches</span>
+              </div>
+            </div>
+
+            <!-- Mobile-Only Tidy 2-Column Sub-Grid for Satellite Proof Cards (< 768px) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 md:hidden">
+              <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-hairline shadow-card-subtle">
+                <span class="w-2 h-2 rounded-full bg-forest-live shrink-0"></span>
+                <span class="font-mono text-[11px] text-obsidian font-semibold">Milestone 02 <span class="text-forest">&bull; -14d ahead</span></span>
+              </div>
+              <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-hairline shadow-card-subtle">
+                <svg class="w-3.5 h-3.5 text-forest shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="font-mono text-[11px] font-semibold text-obsidian">Zero Hidden Fees &bull; Fixed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. INFINITE ARCHITECTURAL TELEMETRY MARQUEE                         -->
+    <!-- =================================================================== -->
+    <section class="bg-white border-b border-hairline py-4" aria-label="Engineering Guarantees">
+      <div class="marquee-wrapper max-w-7xl mx-auto">
+        <div class="marquee-track font-mono text-xs font-semibold tracking-wider uppercase text-obsidian">
+          <!-- Set 1 -->
+          <div class="flex items-center gap-8 px-4">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Fixed-Fee Milestones</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>100% Source Code Ownership</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>60-Day Post-Launch Warranty</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>99.98% SLA Architecture</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Mutual NDA &amp; IP Protected</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Principal-Only Engineers</span>
+            <span class="text-slate-300">/</span>
+          </div>
+          <!-- Set 2 (Seamless Duplicate) -->
+          <div class="flex items-center gap-8 px-4" aria-hidden="true">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Fixed-Fee Milestones</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>100% Source Code Ownership</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>60-Day Post-Launch Warranty</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>99.98% SLA Architecture</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Mutual NDA &amp; IP Protected</span>
+            <span class="text-slate-300">/</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest"></span>Principal-Only Engineers</span>
+            <span class="text-slate-300">/</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. DIFFERENTIATION MATRIX WITH CURSOR-TRACKING SPOTLIGHT CARDS      -->
+    <!-- =================================================================== -->
+    <section id="why-gorokzq" class="py-16 sm:py-24 bg-white border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14 reveal">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-forest mb-2">01 / Structural Difference</p>
+            <h2 class="section-title-fluid font-extrabold tracking-tight text-obsidian">
+              Why traditional agencies drain budgets—and how we engineered the fix.
+            </h2>
+          </div>
+
+          <!-- Interactive Comparison Filter Toggle -->
+          <div class="inline-flex rounded-xl border border-hairline bg-alabaster p-1 self-start">
+            <button type="button" data-diff-mode="all" class="diff-tab px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-obsidian shadow-sm transition-all">
+              Side-by-Side
+            </button>
+            <button type="button" data-diff-mode="gorok" class="diff-tab px-3.5 py-2 rounded-lg text-xs font-semibold text-slateMuted hover:text-obsidian transition-all">
+              Highlight GorokZQ
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          <!-- Conventional Dev Agencies -->
+          <div id="diffAgencyCard" class="spotlight-card rounded-2xl border border-hairline bg-alabaster/70 p-7 sm:p-8 reveal transition-opacity duration-300">
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-hairline">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-slateMuted">Legacy Model</span>
+                <h3 class="text-xl font-bold text-slate-700 mt-0.5">Conventional Dev Agencies</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-slate-200/80 font-mono text-[11px] font-semibold text-slate-600">HIGH FRICTION</span>
+            </div>
+
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">&times;</span>
+                <div>
+                  <p class="text-sm font-semibold text-obsidian">Opaque Hourly Billing &amp; Scope Creep</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Incentivized to extend timelines; budgets routinely overrun by 40–70% without tied commercial outcomes.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">&times;</span>
+                <div>
+                  <p class="text-sm font-semibold text-obsidian">Bait-and-Switch Junior Handoffs</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Senior partners pitch the deal, then hand execution to unvetted junior developers learning on your budget.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">&times;</span>
+                <div>
+                  <p class="text-sm font-semibold text-obsidian">Accumulating Technical Debt</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Fragile codebases lacking automated tests or documentation that stall future product velocity.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">&times;</span>
+                <div>
+                  <p class="text-sm font-semibold text-obsidian">Black-Box Account Management</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Delayed launches discovered weeks too late through layers of non-technical project coordinators.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- The GorokZQ Engineering Model -->
+          <div id="diffGorokCard" class="spotlight-card rounded-2xl border-2 border-obsidian bg-white p-7 sm:p-8 shadow-card-elevated reveal reveal-delay-1">
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-hairline">
+              <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-forest font-semibold">Outcome-Aligned</span>
+                <h3 class="text-xl font-extrabold text-obsidian mt-0.5">The GorokZQ Engineering Model</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-forest-soft border border-forest-border font-mono text-[11px] font-semibold text-forest">ROI DRIVEN</span>
+            </div>
+
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-forest-soft text-forest border border-forest-border flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-obsidian">Senior Principal Architects Only</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Work directly with staff-level engineers (8+ yrs avg.) who design resilient systems from commit one.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-forest-soft text-forest border border-forest-border flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-obsidian">Fixed-Milestone Roadmaps &amp; Predictable Spend</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Every phase is scoped to measurable ROI targets with locked pricing and zero surprise invoices.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-forest-soft text-forest border border-forest-border flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-obsidian">Performance-Benchmarked Architecture</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">CI/CD pipelines, automated test coverage, and sub-100ms API latency targets built into the baseline.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3.5">
+                <span class="w-5 h-5 rounded-full bg-forest-soft text-forest border border-forest-border flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-obsidian">Transparent Weekly Production Builds</p>
+                  <p class="text-xs text-slateMuted mt-0.5 leading-relaxed">Live staging deployments every Friday, shared Slack channel, and real-time GitHub visibility.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. INTERACTIVE ROI CALCULATOR WITH ROLLING NUMBERS & SVG GAUGE      -->
+    <!-- =================================================================== -->
+    <section id="roi-calculator" class="py-16 sm:py-24 bg-dot-architectural bg-dot-vignette border-b border-hairline">
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-12 reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-forest mb-2">02 / Interactive Estimator</p>
+          <h2 class="section-title-fluid font-extrabold tracking-tight text-obsidian">
+            Model your engineering ROI before writing a single line of code.
+          </h2>
+          <p class="text-sm sm:text-base text-slateMuted mt-3 leading-relaxed">
+            Adjust your initiative scope and operational overhead below to see real-time interpolated savings, payback period, and fixed-milestone pricing.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Configuration Panel -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-hairline shadow-card-subtle p-6 sm:p-8 reveal">
+            <!-- 1. Selectable Initiative Type -->
+            <div class="mb-8">
+              <label class="block font-mono text-xs font-semibold uppercase tracking-wider text-obsidian mb-3">
+                1. Select Initiative Scope
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="initiativeCards">
+                <button
+                  type="button"
+                  data-initiative="Custom SaaS / MVP"
+                  data-efficiency="0.62"
+                  data-base-weeks="8"
+                  data-base-cost="42000"
+                  class="initiative-btn text-left p-4 rounded-xl border-2 border-obsidian bg-alabaster/70 transition-all duration-200 focus:outline-none"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-bold text-obsidian">Custom SaaS / MVP</span>
+                    <span class="initiative-dot w-2.5 h-2.5 rounded-full bg-forest"></span>
+                  </div>
+                  <p class="text-xs text-slateMuted">Zero-to-one revenue platform or investor-ready product.</p>
+                </button>
+
+                <button
+                  type="button"
+                  data-initiative="Legacy System Modernization"
+                  data-efficiency="0.72"
+                  data-base-weeks="12"
+                  data-base-cost="68000"
+                  class="initiative-btn text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 transition-all duration-200 focus:outline-none"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-bold text-obsidian">Legacy System Modernization</span>
+                    <span class="initiative-dot w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                  </div>
+                  <p class="text-xs text-slateMuted">Re-architect slow monoliths into scalable cloud systems.</p>
+                </button>
+
+                <button
+                  type="button"
+                  data-initiative="Enterprise Web Platform"
+                  data-efficiency="0.68"
+                  data-base-weeks="14"
+                  data-base-cost="85000"
+                  class="initiative-btn text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 transition-all duration-200 focus:outline-none"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-bold text-obsidian">Enterprise Web Platform</span>
+                    <span class="initiative-dot w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                  </div>
+                  <p class="text-xs text-slateMuted">High-throughput portals, ERPs, and multi-tenant apps.</p>
+                </button>
+
+                <button
+                  type="button"
+                  data-initiative="AI & Workflow Automation"
+                  data-efficiency="0.78"
+                  data-base-weeks="6"
+                  data-base-cost="36000"
+                  class="initiative-btn text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 transition-all duration-200 focus:outline-none"
+                >
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-bold text-obsidian">AI &amp; Workflow Automation</span>
+                    <span class="initiative-dot w-2.5 h-2.5 rounded-full bg-slate-200"></span>
+                  </div>
+                  <p class="text-xs text-slateMuted">Custom LLM pipelines, internal tooling, and ops automation.</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Range Slider: Wasted Hours Weekly -->
+            <div class="mb-7">
+              <div class="flex items-center justify-between mb-2">
+                <label for="hoursSlider" class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">
+                  2. Team / Ops Hours Lost Weekly
+                </label>
+                <span class="font-mono text-sm font-bold text-forest bg-forest-soft border border-forest-border px-2.5 py-0.5 rounded-md">
+                  <span id="hoursValue">80</span> hrs/wk
+                </span>
+              </div>
+              <input id="hoursSlider" type="range" min="10" max="250" step="5" value="80" class="arch-slider" />
+              <div class="flex justify-between font-mono text-[10px] text-slateMuted mt-1.5">
+                <span>10 hrs</span>
+                <span>125 hrs</span>
+                <span>250 hrs</span>
+              </div>
+            </div>
+
+            <!-- 3. Range Slider: Blended Hourly Cost -->
+            <div class="mb-8">
+              <div class="flex items-center justify-between mb-2">
+                <label for="rateSlider" class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">
+                  3. Avg. Blended Hourly Cost
+                </label>
+                <span class="font-mono text-sm font-bold text-obsidian bg-alabaster border border-hairline px-2.5 py-0.5 rounded-md">
+                  $<span id="rateValue">65</span>/hr
+                </span>
+              </div>
+              <input id="rateSlider" type="range" min="30" max="150" step="5" value="65" class="arch-slider" />
+              <div class="flex justify-between font-mono text-[10px] text-slateMuted mt-1.5">
+                <span>$30/hr</span>
+                <span>$90/hr</span>
+                <span>$150/hr</span>
+              </div>
+            </div>
+
+            <!-- 4. Launch Urgency Toggle -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-hairline">
+              <div>
+                <p class="font-mono text-xs font-semibold uppercase tracking-wider text-obsidian">4. Target Launch Urgency</p>
+                <p class="text-xs text-slateMuted mt-0.5">Accelerated adds a parallel principal squad (-25% timeline).</p>
+              </div>
+              <div class="inline-flex rounded-lg border border-hairline bg-alabaster p-1 self-start sm:self-auto">
+                <button type="button" id="urgencyStandard" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-obsidian shadow-sm transition-all">
+                  Standard
+                </button>
+                <button type="button" id="urgencyAccelerated" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-slateMuted hover:text-obsidian transition-all">
+                  Accelerated
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Elevated Live Output Panel with Animated SVG Gauge -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-obsidian shadow-card-elevated p-6 sm:p-8 lg:sticky lg:top-24 reveal reveal-delay-1">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-widest text-slateMuted">Live Financial Model</p>
+                <h3 id="calcSelectedTitle" class="text-base font-extrabold text-obsidian mt-0.5">Custom SaaS / MVP</h3>
+              </div>
+              <!-- Live Animated Circular SVG ROI Efficiency Gauge -->
+              <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-label="ROI Efficiency Gauge">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="#F1F5F9" stroke-width="5.5" />
+                  <circle
+                    id="roiGaugeArc"
+                    class="gauge-arc"
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke="#15803D"
+                    stroke-width="5.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="163.36"
+                    stroke-dashoffset="42"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="gaugePercentText" class="font-mono text-xs font-bold text-obsidian">74%</span>
+                  <span class="font-mono text-[7px] uppercase text-slateMuted">ROI IDX</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Rolling ROI Metric -->
+            <div class="p-5 rounded-xl bg-alabaster border border-hairline mb-4">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-slateMuted">Est. Annual Cost Savings / ROI Lift</p>
+              <p id="outputAnnualSavings" class="text-3xl sm:text-4xl font-extrabold text-forest tracking-tight mt-1.5 font-mono">
+                $167,648
+              </p>
+              <p class="text-xs text-slateMuted mt-1.5">
+                Est. Fixed-Fee Investment: <span id="outputFixedFee" class="font-mono font-bold text-obsidian">$42,000</span>
+              </p>
+            </div>
+
+            <!-- Secondary Metrics Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="p-4 rounded-xl bg-white border border-hairline">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Payback Period</p>
+                <p id="outputPayback" class="text-2xl font-extrabold text-obsidian mt-1 font-mono">3.0 mo</p>
+                <p class="text-[11px] text-forest font-semibold mt-0.5">Break-even point</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white border border-hairline">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-slateMuted">Delivery Window</p>
+                <p id="outputDelivery" class="text-2xl font-extrabold text-obsidian mt-1 font-mono">8 wks</p>
+                <p id="outputUrgencyLabel" class="text-[11px] text-slateMuted font-medium mt-0.5">Standard cadence</p>
+              </div>
+            </div>
+
+            <!-- Lock In CTA -->
+            <button
+              type="button"
+              id="lockInScopeBtn"
+              class="btn-magnetic w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800"
+            >
+              <span>Lock In This Scope &amp; Get Audit</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+
+            <p class="text-center font-mono text-[11px] text-slateMuted mt-3.5">
+              Syncs parameters directly into your Architecture Audit Brief.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. VERIFIED CASE STUDIES WITH SPARKLINES & SPRING MODALS            -->
+    <!-- =================================================================== -->
+    <section id="case-studies" class="py-16 sm:py-24 bg-white border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14 reveal">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-forest mb-2">03 / Verified Outcomes</p>
+            <h2 class="section-title-fluid font-extrabold tracking-tight text-obsidian">
+              Production systems measured by hard financial results.
+            </h2>
+          </div>
+          <p class="text-sm text-slateMuted max-w-sm">
+            Inspect the architecture stack, milestone execution, and measurable business impact behind each launch.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          <!-- Case Study 1 -->
+          <article class="spotlight-card bg-white rounded-2xl border border-hairline shadow-card-subtle p-7 flex flex-col justify-between reveal">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-2.5 py-1 rounded-md bg-alabaster border border-hairline font-mono text-[11px] font-semibold text-obsidian">FINTECH LEDGER</span>
+                <!-- Mini SVG Sparkline -->
+                <svg width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 19 L14 16 L26 14 L38 8 L50 5 L62 2" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="2" r="2.2" fill="#10B981"/>
+                </svg>
+              </div>
+              <p class="text-2xl sm:text-[1.65rem] font-extrabold text-forest tracking-tight leading-snug mb-2">
+                +310% Checkout Throughput
+              </p>
+              <h3 class="text-base font-bold text-obsidian mb-2">Kestrel B2B Settlement Gateway</h3>
+              <p class="text-sm text-slateMuted leading-relaxed mb-6">
+                Re-engineered database indexing, distributed caching, and idempotent payment queues to sustain 4,800 TPS at peak with 99.99% uptime and zero dropped ledgers.
+              </p>
+            </div>
+            <div class="pt-5 border-t border-hairline flex items-center justify-between">
+              <span class="font-mono text-xs text-slateMuted">9 Weeks &bull; Fixed Scope</span>
+              <button type="button" data-case="0" class="open-case-btn inline-flex items-center gap-1.5 text-xs font-bold text-obsidian hover:text-forest transition-colors">
+                <span>View Technical Breakdown</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Case Study 2 -->
+          <article class="spotlight-card bg-white rounded-2xl border border-hairline shadow-card-subtle p-7 flex flex-col justify-between reveal reveal-delay-1">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-2.5 py-1 rounded-md bg-alabaster border border-hairline font-mono text-[11px] font-semibold text-obsidian">LOGISTICS OPS</span>
+                <svg width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 18 L15 15 L28 11 L40 9 L52 4 L62 2" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="2" r="2.2" fill="#10B981"/>
+                </svg>
+              </div>
+              <p class="text-2xl sm:text-[1.65rem] font-extrabold text-forest tracking-tight leading-snug mb-2">
+                $420K/yr Ops &amp; Cloud Savings
+              </p>
+              <h3 class="text-base font-bold text-obsidian mb-2">Vanguard Freight Dispatch Engine</h3>
+              <p class="text-sm text-slateMuted leading-relaxed mb-6">
+                Replaced a brittle 11-year-old legacy ERP with an event-driven microservices platform, cutting cloud spend by 54% and eliminating 190 hrs/wk of manual reconciliation.
+              </p>
+            </div>
+            <div class="pt-5 border-t border-hairline flex items-center justify-between">
+              <span class="font-mono text-xs text-slateMuted">11 Weeks &bull; Fixed Scope</span>
+              <button type="button" data-case="1" class="open-case-btn inline-flex items-center gap-1.5 text-xs font-bold text-obsidian hover:text-forest transition-colors">
+                <span>View Technical Breakdown</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Case Study 3 -->
+          <article class="spotlight-card bg-white rounded-2xl border border-hairline shadow-card-subtle p-7 flex flex-col justify-between reveal reveal-delay-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-2.5 py-1 rounded-md bg-alabaster border border-hairline font-mono text-[11px] font-semibold text-obsidian">HEALTHCARE SAAS</span>
+                <svg width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 20 L16 17 L28 12 L42 7 L54 4 L62 2" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="62" cy="2" r="2.2" fill="#10B981"/>
+                </svg>
+              </div>
+              <p class="text-2xl sm:text-[1.65rem] font-extrabold text-forest tracking-tight leading-snug mb-2">
+                7-Week MVP to $3.2M Seed
+              </p>
+              <h3 class="text-base font-bold text-obsidian mb-2">Meridian Clinical Audit Core</h3>
+              <p class="text-sm text-slateMuted leading-relaxed mb-6">
+                Architected a HIPAA-ready clinical intelligence platform from zero to production in 7 weeks, onboarding 14 enterprise clinics and closing an oversubscribed seed round.
+              </p>
+            </div>
+            <div class="pt-5 border-t border-hairline flex items-center justify-between">
+              <span class="font-mono text-xs text-slateMuted">7 Weeks &bull; Accelerated</span>
+              <button type="button" data-case="2" class="open-case-btn inline-flex items-center gap-1.5 text-xs font-bold text-obsidian hover:text-forest transition-colors">
+                <span>View Technical Breakdown</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SCROLL-DRIVEN 4-PHASE ENGINEERING PROTOCOL                       -->
+    <!-- =================================================================== -->
+    <section id="process" class="py-16 sm:py-24 bg-alabaster border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12 sm:mb-14 reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-forest mb-2">04 / Risk-Reversed Delivery</p>
+          <h2 class="section-title-fluid font-extrabold tracking-tight text-obsidian">
+            A disciplined 4-phase engineering protocol.
+          </h2>
+          <p class="text-sm sm:text-base text-slateMuted mt-3 leading-relaxed">
+            Every engagement follows a transparent architectural sequence engineered to eliminate technical risk before capital is committed.
+          </p>
+        </div>
+
+        <!-- Adaptive Scroll-Driven Connecting Line Wrapper (Horizontal on Desktop, Vertical on Mobile/Tablet) -->
+        <div class="relative pl-6 lg:pl-0" id="processTimelineWrapper">
+          <!-- Desktop Horizontal Progress Line -->
+          <div class="hidden lg:block absolute top-11 left-10 right-10 h-[2px] bg-slate-200 z-0" aria-hidden="true">
+            <div id="processProgressLine" class="h-full bg-forest transition-all duration-300 ease-out" style="width: 0%;"></div>
+          </div>
+
+          <!-- Mobile/Tablet Vertical Progress Line -->
+          <div class="lg:hidden absolute top-6 bottom-6 left-2 w-[2px] bg-slate-200 z-0" aria-hidden="true">
+            <div id="processProgressLineVertical" class="w-full bg-forest transition-all duration-300 ease-out" style="height: 0%;"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 relative z-10">
+            <!-- Phase 01 -->
+            <div class="process-card bg-white rounded-2xl border border-hairline p-6 shadow-card-subtle reveal" data-phase="1">
+              <div class="flex items-center justify-between mb-5">
+                <span class="process-node w-10 h-10 rounded-xl bg-forest-soft border border-forest-border font-mono text-xs font-bold text-forest flex items-center justify-center">01</span>
+                <span class="font-mono text-[11px] text-slateMuted">WEEK 01</span>
+              </div>
+              <h3 class="text-base font-bold text-obsidian mb-2">Technical Discovery &amp; Architecture</h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                We map data schemas, system bottlenecks, and commercial KPIs into a fixed-price technical blueprint before coding starts.
+              </p>
+            </div>
+
+            <!-- Phase 02 -->
+            <div class="process-card bg-white rounded-2xl border border-hairline p-6 shadow-card-subtle reveal reveal-delay-1" data-phase="2">
+              <div class="flex items-center justify-between mb-5">
+                <span class="process-node w-10 h-10 rounded-xl bg-forest-soft border border-forest-border font-mono text-xs font-bold text-forest flex items-center justify-center">02</span>
+                <span class="font-mono text-[11px] text-slateMuted">WEEKS 02–N</span>
+              </div>
+              <h3 class="text-base font-bold text-obsidian mb-2">Fixed-Fee Milestone Sprints</h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                Principal engineers ship production-grade code in weekly staging releases with automated CI/CD and direct GitHub visibility.
+              </p>
+            </div>
+
+            <!-- Phase 03 -->
+            <div class="process-card bg-white rounded-2xl border border-hairline p-6 shadow-card-subtle reveal reveal-delay-2" data-phase="3">
+              <div class="flex items-center justify-between mb-5">
+                <span class="process-node w-10 h-10 rounded-xl bg-forest-soft border border-forest-border font-mono text-xs font-bold text-forest flex items-center justify-center">03</span>
+                <span class="font-mono text-[11px] text-slateMuted">PRE-LAUNCH</span>
+              </div>
+              <h3 class="text-base font-bold text-obsidian mb-2">Automated QA &amp; Production Launch</h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                3x peak load testing, OWASP security hardening, observability instrumentation, and zero-downtime production cutover.
+              </p>
+            </div>
+
+            <!-- Phase 04 -->
+            <div class="process-card bg-white rounded-2xl border border-hairline p-6 shadow-card-subtle reveal reveal-delay-3" data-phase="4">
+              <div class="flex items-center justify-between mb-5">
+                <span class="process-node w-10 h-10 rounded-xl bg-forest-soft border border-forest-border font-mono text-xs font-bold text-forest flex items-center justify-center">04</span>
+                <span class="font-mono text-[11px] text-slateMuted">POST-LAUNCH</span>
+              </div>
+              <h3 class="text-base font-bold text-obsidian mb-2">Full Handover &amp; 60-Day Warranty</h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                100% repository &amp; IP transfer, internal team handover documentation, and a 60-day contractual defect warranty.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 8. FLUID 3-STEP LEAD CAPTURE FUNNEL & BLUEPRINT CONFIRMATION        -->
+    <!-- =================================================================== -->
+    <section id="lead-funnel" class="py-16 sm:py-28 bg-dot-architectural bg-dot-vignette">
+      <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10 reveal">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-forest mb-2">05 / Request Architecture Audit</p>
+          <h2 class="section-title-fluid font-extrabold tracking-tight text-obsidian">
+            Get a fixed-milestone blueprint &amp; ROI projection.
+          </h2>
+          <p class="text-sm sm:text-base text-slateMuted mt-3 max-w-xl mx-auto">
+            Complete the 3-step brief below. A Principal Engineer will review your requirements and respond within 4 business hours.
+          </p>
+        </div>
+
+        <!-- Elevated Funnel Card -->
+        <div id="funnelCard" class="bg-white rounded-2xl border border-hairline shadow-card-elevated p-6 sm:p-10 reveal">
+          <!-- Synced Calculator Context Banner -->
+          <div id="syncedContextBanner" class="hidden mb-6 p-3.5 rounded-xl bg-forest-soft border border-forest-border flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs text-forest font-semibold">
+              <span class="w-2 h-2 rounded-full bg-forest-live shrink-0"></span>
+              <span id="syncedContextText">ROI Calculator scope attached.</span>
+            </div>
+            <span class="font-mono text-[10px] font-bold uppercase text-forest bg-white px-2 py-0.5 rounded border border-forest-border shrink-0">SYNCED</span>
+          </div>
+
+          <!-- 3-Step Visual Progress Bar -->
+          <div id="funnelProgressHeader" class="mb-8">
+            <div class="flex items-center justify-between font-mono text-xs mb-2.5">
+              <span id="stepIndicatorText" class="font-semibold text-obsidian">STEP 01 OF 03 — PROJECT FOCUS</span>
+              <span id="stepPercentText" class="text-forest font-bold">33%</span>
+            </div>
+            <div class="w-full h-1.5 bg-alabaster rounded-full overflow-hidden border border-hairline">
+              <div id="stepProgressBar" class="h-full bg-forest transition-all duration-400 ease-out" style="width: 33.33%"></div>
+            </div>
+          </div>
+
+          <!-- Inline Validation Error Box -->
+          <div id="funnelErrorBox" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+            Please complete the required fields before submitting.
+          </div>
+
+          <form id="leadFunnelForm" novalidate>
+            <!-- STEP 1: Project Focus & Primary Goal -->
+            <div class="funnel-step active" data-step="1">
+              <div class="mb-6">
+                <label class="block text-sm font-bold text-obsidian mb-3">What are we engineering together?</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="funnelFocusOptions">
+                  <button type="button" data-value="Custom SaaS / MVP" class="focus-opt is-selected flex items-center justify-between text-left p-4 rounded-xl border-2 border-obsidian bg-alabaster/70 text-sm font-semibold text-obsidian transition-all">
+                    <span>Custom SaaS / MVP</span>
+                    <span class="opt-check w-5 h-5 rounded-full bg-forest text-white flex items-center justify-center shrink-0">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                  </button>
+                  <button type="button" data-value="Legacy System Modernization" class="focus-opt flex items-center justify-between text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    <span>Legacy System Modernization</span>
+                    <span class="opt-check w-5 h-5 rounded-full bg-forest text-white flex items-center justify-center shrink-0">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                  </button>
+                  <button type="button" data-value="Enterprise Web Platform" class="focus-opt flex items-center justify-between text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    <span>Enterprise Web Platform</span>
+                    <span class="opt-check w-5 h-5 rounded-full bg-forest text-white flex items-center justify-center shrink-0">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                  </button>
+                  <button type="button" data-value="AI & Workflow Automation" class="focus-opt flex items-center justify-between text-left p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    <span>AI &amp; Workflow Automation</span>
+                    <span class="opt-check w-5 h-5 rounded-full bg-forest text-white flex items-center justify-center shrink-0">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-8">
+                <label class="block text-sm font-bold text-obsidian mb-3">Primary commercial objective:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button type="button" data-value="Reduce Operational Costs" class="goal-opt is-selected px-3.5 py-3 rounded-xl border-2 border-obsidian bg-alabaster/70 text-xs font-semibold text-obsidian transition-all">
+                    Reduce Operational Costs
+                  </button>
+                  <button type="button" data-value="Accelerate Revenue / Launch" class="goal-opt px-3.5 py-3 rounded-xl border border-hairline bg-white hover:border-slate-300 text-xs font-semibold text-obsidian transition-all">
+                    Accelerate Revenue / Launch
+                  </button>
+                  <button type="button" data-value="Scale Infrastructure" class="goal-opt px-3.5 py-3 rounded-xl border border-hairline bg-white hover:border-slate-300 text-xs font-semibold text-obsidian transition-all">
+                    Scale Infrastructure
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="button" id="nextToStep2" class="btn-magnetic min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800">
+                  <span>Continue to Scope &amp; Budget</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Investment Range & Timeline -->
+            <div class="funnel-step" data-step="2">
+              <div class="mb-6">
+                <label class="block text-sm font-bold text-obsidian mb-3">Target investment range:</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" data-value="$15k – $35k" class="budget-opt p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    $15k – $35k
+                  </button>
+                  <button type="button" data-value="$35k – $75k" class="budget-opt is-selected p-4 rounded-xl border-2 border-obsidian bg-alabaster/70 text-sm font-semibold text-obsidian transition-all">
+                    $35k – $75k
+                  </button>
+                  <button type="button" data-value="$75k – $150k" class="budget-opt p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    $75k – $150k
+                  </button>
+                  <button type="button" data-value="$150k+" class="budget-opt p-4 rounded-xl border border-hairline bg-white hover:border-slate-300 text-sm font-semibold text-obsidian transition-all">
+                    $150k+
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-8">
+                <label class="block text-sm font-bold text-obsidian mb-3">Target kickoff timeline:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button type="button" data-value="Immediate (Within 2 Weeks)" class="timeline-opt is-selected px-3.5 py-3 rounded-xl border-2 border-obsidian bg-alabaster/70 text-xs font-semibold text-obsidian transition-all">
+                    Immediate
+                  </button>
+                  <button type="button" data-value="1 – 2 Months" class="timeline-opt px-3.5 py-3 rounded-xl border border-hairline bg-white hover:border-slate-300 text-xs font-semibold text-obsidian transition-all">
+                    1 – 2 Months
+                  </button>
+                  <button type="button" data-value="Next Quarter" class="timeline-opt px-3.5 py-3 rounded-xl border border-hairline bg-white hover:border-slate-300 text-xs font-semibold text-obsidian transition-all">
+                    Next Quarter
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <button type="button" id="backToStep1" class="min-h-[48px] px-5 py-3 rounded-xl border border-hairline text-sm font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all">
+                  &larr; Back
+                </button>
+                <button type="button" id="nextToStep3" class="btn-magnetic min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800">
+                  <span>Continue to Contact Details</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Contact Details (16px font on mobile prevents iOS Safari auto-zoom) -->
+            <div class="funnel-step" data-step="3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label for="leadName" class="block font-mono text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Full Name *</label>
+                  <input id="leadName" type="text" required placeholder="Alex Mercer" class="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors" />
+                </div>
+                <div>
+                  <label for="leadEmail" class="block font-mono text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Work Email *</label>
+                  <input id="leadEmail" type="email" required placeholder="alex@company.com" class="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors" />
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="leadCompany" class="block font-mono text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Company Name *</label>
+                <input id="leadCompany" type="text" required placeholder="Acme Logistics Inc." class="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors" />
+              </div>
+
+              <div class="mb-6">
+                <label for="leadBrief" class="block font-mono text-xs font-semibold uppercase tracking-wider text-obsidian mb-1.5">Optional Technical Brief</label>
+                <textarea id="leadBrief" rows="3" placeholder="Share any key technical constraints, existing stack, or target launch date..." class="w-full px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors resize-none"></textarea>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-alabaster border border-hairline mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-mono text-slateMuted">
+                <span>Mutual NDA provided</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Response within 4 business hours</span>
+                <span class="text-slate-300">&bull;</span>
+                <span>Direct Principal Engineer review</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <button type="button" id="backToStep2" class="px-5 py-3 rounded-xl border border-hairline text-sm font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all">
+                  &larr; Back
+                </button>
+                <button type="submit" class="btn-magnetic inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-btn-obsidian hover:bg-forest-hover">
+                  <span>Request Architecture Audit</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- CONFIRMATION STATE: Structured Architecture Audit Brief + Verified Stamp -->
+          <div id="funnelConfirmation" class="hidden relative">
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-forest-soft border border-forest-border flex items-center justify-center text-forest shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div>
+                  <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-forest">Brief Logged &amp; Assigned</p>
+                  <h3 class="text-xl font-extrabold text-obsidian">Architecture Audit Brief</h3>
+                </div>
+              </div>
+              <!-- Animated Stamp -->
+              <div class="verified-stamp hidden sm:inline-flex items-center px-3 py-1 rounded-md border-2 border-forest text-forest font-mono text-[11px] font-extrabold tracking-widest uppercase bg-forest-soft/80">
+                VERIFIED BRIEF
+              </div>
+            </div>
+
+            <p class="text-sm text-slateMuted mb-6 leading-relaxed">
+              Thank you, <span id="confName" class="font-semibold text-obsidian"></span>. A Principal Engineer has been assigned to your request and will reach out to <span id="confEmail" class="font-semibold text-obsidian"></span> within 4 business hours with a mutual NDA and calendar link.
+            </p>
+
+            <div class="rounded-xl border border-hairline bg-alabaster p-5 font-mono text-xs space-y-2.5 mb-6">
+              <div class="flex justify-between gap-4 pb-2 border-b border-hairline">
+                <span class="text-slateMuted">COMPANY</span>
+                <span id="confCompany" class="font-semibold text-obsidian text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4 pb-2 border-b border-hairline">
+                <span class="text-slateMuted">INITIATIVE FOCUS</span>
+                <span id="confFocus" class="font-semibold text-obsidian text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4 pb-2 border-b border-hairline">
+                <span class="text-slateMuted">PRIMARY GOAL</span>
+                <span id="confGoal" class="font-semibold text-obsidian text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4 pb-2 border-b border-hairline">
+                <span class="text-slateMuted">INVESTMENT / TIMELINE</span>
+                <span id="confBudgetTimeline" class="font-semibold text-obsidian text-right"></span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slateMuted">EST. ROI CONTEXT</span>
+                <span id="confRoiContext" class="font-semibold text-forest text-right"></span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button type="button" id="copyBriefBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-hairline bg-white text-xs font-semibold text-obsidian hover:bg-alabaster transition-colors">
+                <svg id="copyIcon" class="w-4 h-4 text-slateMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span id="copyBriefLabel">Copy Brief Summary</span>
+              </button>
+              <button type="button" id="resetFunnelBtn" class="text-xs font-semibold text-slateMuted hover:text-obsidian transition-colors">
+                Submit another inquiry
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 9. RESPONSIVE 4-COLUMN ARCHITECTURAL FOOTER                           -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-hairline py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        <!-- Col 1: Brand -->
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-7 h-7 rounded-md bg-obsidian flex items-center justify-center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 7.5L12 3.5L19 7.5V16.5L12 20.5L5 16.5V7.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="2.2" fill="#10B981"/>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold tracking-tight text-obsidian">GorokZQ</span>
+          </div>
+          <p class="text-xs text-slateMuted leading-relaxed">
+            Principal-led software engineering studio delivering fixed-milestone platforms engineered for measurable ROI.
+          </p>
+        </div>
+
+        <!-- Col 2: Navigation -->
+        <div>
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-3">Navigation</p>
+          <ul class="space-y-2 text-xs text-slateMuted">
+            <li><a href="#why-gorokzq" class="hover:text-obsidian transition-colors">Engineering Model</a></li>
+            <li><a href="#roi-calculator" class="hover:text-obsidian transition-colors">ROI Calculator</a></li>
+            <li><a href="#case-studies" class="hover:text-obsidian transition-colors">Verified Outcomes</a></li>
+            <li><a href="#process" class="hover:text-obsidian transition-colors">4-Phase Protocol</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Guarantees -->
+        <div>
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-3">Guarantees</p>
+          <ul class="space-y-2 text-xs text-slateMuted font-mono">
+            <li>100% IP Ownership</li>
+            <li>Fixed-Fee Milestones</li>
+            <li>60-Day Defect Warranty</li>
+            <li>SOC2-Ready Standards</li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Direct Contact -->
+        <div>
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-3">Direct Engineering</p>
+          <a href="mailto:hello@gorokzq.com" class="inline-block font-mono text-xs font-semibold text-obsidian hover:text-forest transition-colors mb-2">
+            hello@gorokzq.com
+          </a>
+          <p class="text-xs text-slateMuted leading-relaxed">
+            Response within 4 business hours from a Principal Architect.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-slateMuted text-center sm:text-left">
+        <span>&copy; 2026 GorokZQ Engineering LLC. All rights reserved.</span>
+        <span>100% IP OWNERSHIP &bull; FIXED-MILESTONE DELIVERY</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING TOAST NOTIFICATION                                           -->
+  <!-- ===================================================================== -->
+  <div id="toastNotification" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl sm:rounded-full bg-obsidian text-white shadow-card-elevated border border-white/10">
+    <span class="w-2 h-2 rounded-full bg-forest-live shrink-0"></span>
+    <span id="toastText" class="font-mono text-[11px] sm:text-xs font-medium leading-snug">ROI Scope synced to your Architecture Audit Brief.</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SPRING-ANIMATED CASE STUDY MODAL (BOTTOM SHEET ON MOBILE)             -->
+  <!-- ===================================================================== -->
+  <div id="caseModal" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-obsidian/45 backdrop-blur-sm p-0 sm:p-4" aria-hidden="true">
+    <div class="modal-panel bg-white rounded-t-2xl sm:rounded-2xl border border-hairline shadow-card-elevated max-w-2xl w-full max-h-[90dvh] overflow-y-auto relative">
+      <!-- Sticky Modal Header for Effortless Mobile Scrolling -->
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md flex items-start justify-between gap-4 px-5 py-4 sm:px-8 sm:pt-7 sm:pb-4 border-b border-hairline">
+        <div>
+          <span id="modalIndustry" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-forest">INDUSTRY</span>
+          <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-obsidian mt-0.5">Case Study Title</h3>
+        </div>
+        <button type="button" id="closeModalBtn" aria-label="Close modal" class="w-11 h-11 flex items-center justify-center rounded-xl border border-hairline text-slateMuted hover:text-obsidian hover:bg-alabaster shrink-0 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-8 pt-5">
+        <div class="p-4 rounded-xl bg-forest-soft border border-forest-border mb-5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-forest">Verified Commercial Outcome</p>
+          <p id="modalOutcome" class="text-base sm:text-lg font-extrabold text-forest mt-0.5"></p>
+        </div>
+
+        <div class="space-y-5 text-sm">
+          <div>
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-1.5">Architecture &amp; Engineering Solution</p>
+            <p id="modalArchitecture" class="text-slateMuted leading-relaxed"></p>
+          </div>
+          <div>
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-2">Core Technology Stack</p>
+            <div id="modalStack" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div>
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-obsidian mb-2">Milestone Delivery Breakdown</p>
+            <ul id="modalTimeline" class="space-y-2 text-xs text-slateMuted font-mono"></ul>
+          </div>
+        </div>
+
+        <div class="mt-7 pt-5 border-t border-hairline flex items-center justify-between gap-3">
+          <button type="button" id="closeModalSecondary" class="min-h-[44px] px-3 text-xs font-semibold text-slateMuted hover:text-obsidian">Close</button>
+          <a href="#lead-funnel" id="modalCtaLink" class="btn-magnetic min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-obsidian text-white text-xs font-semibold hover:bg-slate-800">
+            <span>Architect a Similar System</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE ENGINE (60FPS VANILLA JS — TOUCH & DESKTOP AWARE)         -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      /* -------------------------------------------------------------------
+       * 1. SCROLL PROGRESS HAIRLINE, MORPHING NAVBAR & ADAPTIVE TIMELINE
+       * ------------------------------------------------------------------- */
+      const scrollProgress = document.getElementById('scrollProgress');
+      const siteHeader = document.getElementById('siteHeader');
+      const processTimelineWrapper = document.getElementById('processTimelineWrapper');
+      const processProgressLine = document.getElementById('processProgressLine');
+      const processProgressLineVertical = document.getElementById('processProgressLineVertical');
+      const processCards = document.querySelectorAll('.process-card');
+
+      function handleScroll() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        if (scrollProgress) scrollProgress.style.width = `${pct}%`;
+
+        // Morphing Navbar Pill
+        if (siteHeader) {
+          siteHeader.classList.toggle('scrolled', scrollTop > 36);
+        }
+
+        // Scroll-Driven 4-Phase Process Progress Line (Horizontal Desktop + Vertical Mobile)
+        if (processTimelineWrapper) {
+          const rect = processTimelineWrapper.getBoundingClientRect();
+          const winH = window.innerHeight;
+          const progress = Math.min(1, Math.max(0, (winH * 0.78 - rect.top) / (rect.height * 0.85)));
+          if (processProgressLine) processProgressLine.style.width = `${progress * 100}%`;
+          if (processProgressLineVertical) processProgressLineVertical.style.height = `${progress * 100}%`;
+
+          processCards.forEach((card, idx) => {
+            const threshold = (idx + 0.15) / processCards.length;
+            card.classList.toggle('phase-active', progress >= threshold);
+          });
+        }
+      }
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+
+      /* -------------------------------------------------------------------
+       * 2. SPRING MOBILE NAVIGATION DRAWER (WITH BODY SCROLL LOCK)
+       * ------------------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawerOverlay = document.getElementById('mobileDrawerOverlay');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      function setDrawerState(open) {
+        if (!mobileMenuBtn || !mobileDrawerOverlay) return;
+        mobileMenuBtn.classList.toggle('is-open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        mobileDrawerOverlay.classList.toggle('open', open);
+        mobileDrawerOverlay.setAttribute('aria-hidden', String(!open));
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+
+      if (mobileMenuBtn && mobileDrawerOverlay) {
+        mobileMenuBtn.addEventListener('click', () => {
+          setDrawerState(!mobileDrawerOverlay.classList.contains('open'));
+        });
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', () => setDrawerState(false));
+        mobileDrawerOverlay.addEventListener('click', (e) => {
+          if (e.target === mobileDrawerOverlay) setDrawerState(false);
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => setDrawerState(false));
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && mobileDrawerOverlay.classList.contains('open')) setDrawerState(false);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. INTERACTIVE DOTTED MATRIX CANVAS (CURSOR DESKTOP / AMBIENT MOBILE)
+       * ------------------------------------------------------------------- */
+      const heroCanvas = document.getElementById('heroDotCanvas');
+      const heroSection = document.getElementById('heroSection');
+      if (heroCanvas && heroSection && !prefersReducedMotion) {
+        const ctx = heroCanvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        const spacing = 24;
+        const mouse = { x: -9999, y: -9999, active: false };
+
+        function resizeCanvas() {
+          const rect = heroSection.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = rect.width;
+          height = rect.height;
+          heroCanvas.width = width * dpr;
+          heroCanvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        if (isFinePointer) {
+          heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.active = true;
+          });
+          heroSection.addEventListener('mouseleave', () => {
+            mouse.active = false;
+          });
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+        resizeCanvas();
+
+        function renderDots(time) {
+          ctx.clearRect(0, 0, width, height);
+          let focusX = mouse.x;
+          let focusY = mouse.y;
+          let shouldDraw = mouse.active;
+
+          // Lightweight ambient architectural pulse on mobile / touch devices
+          if (!isFinePointer) {
+            shouldDraw = true;
+            focusX = width * (0.5 + 0.32 * Math.sin(time * 0.00055));
+            focusY = height * (0.38 + 0.22 * Math.cos(time * 0.00042));
+          }
+
+          if (shouldDraw) {
+            const radius = isFinePointer ? 145 : 115;
+            const startX = Math.max(0, Math.floor((focusX - radius) / spacing) * spacing);
+            const endX = Math.min(width, Math.ceil((focusX + radius) / spacing) * spacing);
+            const startY = Math.max(0, Math.floor((focusY - radius) / spacing) * spacing);
+            const endY = Math.min(height, Math.ceil((focusY + radius) / spacing) * spacing);
+
+            for (let x = startX; x <= endX; x += spacing) {
+              for (let y = startY; y <= endY; y += spacing) {
+                const dx = x - focusX;
+                const dy = y - focusY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < radius) {
+                  const factor = 1 - dist / radius;
+                  const dotSize = 1.2 + factor * (isFinePointer ? 2.1 : 1.5);
+                  ctx.beginPath();
+                  ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                  ctx.fillStyle = `rgba(21, 128, 61, ${0.12 + factor * (isFinePointer ? 0.52 : 0.32)})`;
+                  ctx.fill();
+                }
+              }
+            }
+          }
+          requestAnimationFrame(renderDots);
+        }
+        requestAnimationFrame(renderDots);
+      }
+
+      /* -------------------------------------------------------------------
+       * 4. MAGNETIC BUTTON PULL (FINE POINTER ONLY)
+       * ------------------------------------------------------------------- */
+      if (!prefersReducedMotion && isFinePointer) {
+        document.querySelectorAll('.btn-magnetic').forEach((btn) => {
+          btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const relX = e.clientX - rect.left - rect.width / 2;
+            const relY = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = `translate3d(${relX * 0.14}px, ${relY * 0.18}px, 0)`;
+          });
+          btn.addEventListener('mouseleave', () => {
+            btn.style.transform = 'translate3d(0, 0, 0)';
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 5. 3D PERSPECTIVE TILT DASHBOARD (FINE POINTER) & HOVER/TAP TOOLTIPS
+       * ------------------------------------------------------------------- */
+      const tiltCard = document.getElementById('heroTiltCard');
+      if (tiltCard && !prefersReducedMotion && isFinePointer) {
+        tiltCard.addEventListener('mousemove', (e) => {
+          const rect = tiltCard.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rotateY = (x - 0.5) * 9;
+          const rotateX = (0.5 - y) * 9;
+          tiltCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+          tiltCard.style.setProperty('--glare-x', `${x * 100}%`);
+          tiltCard.style.setProperty('--glare-y', `${y * 100}%`);
+        });
+        tiltCard.addEventListener('mouseleave', () => {
+          tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      // Draw SVG Velocity Curve on load
+      const velocityPath = document.getElementById('gorokVelocityPath');
+      if (velocityPath) {
+        setTimeout(() => velocityPath.classList.add('drawn'), 320);
+      }
+
+      // Interactive SVG Chart Node Tooltips (Hover + Touch Tap)
+      const chartTooltip = document.getElementById('chartTooltip');
+      const ttMonth = document.getElementById('ttMonth');
+      const ttDelta = document.getElementById('ttDelta');
+
+      function showNodeTooltip(node) {
+        if (!chartTooltip) return;
+        ttMonth.textContent = node.dataset.month;
+        ttDelta.textContent = node.dataset.delta;
+        chartTooltip.classList.remove('hidden');
+        const parentRect = chartTooltip.parentElement.getBoundingClientRect();
+        const nodeRect = node.getBoundingClientRect();
+        const left = Math.min(parentRect.width - 170, Math.max(8, nodeRect.left - parentRect.left - 65));
+        const top = Math.max(8, nodeRect.top - parentRect.top - 52);
+        chartTooltip.style.left = `${left}px`;
+        chartTooltip.style.top = `${top}px`;
+      }
+
+      document.querySelectorAll('.chart-node').forEach((node) => {
+        node.addEventListener('mouseenter', () => showNodeTooltip(node));
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showNodeTooltip(node);
+        });
+        node.addEventListener('mouseleave', () => {
+          if (isFinePointer && chartTooltip) chartTooltip.classList.add('hidden');
+        });
+      });
+
+      document.addEventListener('click', () => {
+        if (!isFinePointer && chartTooltip) chartTooltip.classList.add('hidden');
+      });
+
+      /* -------------------------------------------------------------------
+       * 6. CURSOR-TRACKING SPOTLIGHT CARDS & DIFFERENTIATION TOGGLE
+       * ------------------------------------------------------------------- */
+      if (isFinePointer) {
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+
+      const diffAgencyCard = document.getElementById('diffAgencyCard');
+      const diffGorokCard = document.getElementById('diffGorokCard');
+      document.querySelectorAll('.diff-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.diff-tab').forEach((t) => {
+            t.classList.remove('bg-white', 'text-obsidian', 'shadow-sm');
+            t.classList.add('text-slateMuted');
+          });
+          tab.classList.add('bg-white', 'text-obsidian', 'shadow-sm');
+          tab.classList.remove('text-slateMuted');
+
+          const mode = tab.dataset.diffMode;
+          if (mode === 'gorok') {
+            diffAgencyCard.classList.add('opacity-45', 'scale-[0.98]');
+            diffGorokCard.classList.add('ring-2', 'ring-forest/30');
+          } else {
+            diffAgencyCard.classList.remove('opacity-45', 'scale-[0.98]');
+            diffGorokCard.classList.remove('ring-2', 'ring-forest/30');
+          }
+        });
+      });
+
+      /* -------------------------------------------------------------------
+       * 7. SCROLL REVEALS & HERO KPI COUNTERS
+       * ------------------------------------------------------------------- */
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+      const animateCounter = (el) => {
+        const target = parseFloat(el.dataset.target);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = prefersReducedMotion ? 1 : 1150;
+        const start = performance.now();
+        const step = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${(target * eased).toFixed(decimals)}${suffix}`;
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+
+      const counterObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              animateCounter(entry.target);
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+      document.querySelectorAll('.counter').forEach((el) => counterObserver.observe(el));
+
+      /* -------------------------------------------------------------------
+       * 8. ROI CALCULATOR WITH RAF INTERPOLATION & LIVE SVG GAUGE
+       * ------------------------------------------------------------------- */
+      const calcState = {
+        initiative: 'Custom SaaS / MVP',
+        efficiency: 0.62,
+        baseWeeks: 8,
+        baseCost: 42000,
+        hoursWeekly: 80,
+        hourlyRate: 65,
+        urgency: 'standard',
+        annualSavings: 167648,
+        fixedFee: 42000,
+        paybackMonths: 3.0,
+        deliveryWeeks: 8,
+      };
+
+      // Displayed values for smooth rAF interpolation
+      const displayVals = { savings: 167648, fee: 42000, payback: 3.0 };
+      let animFrameId = null;
+
+      const initiativeBtns = document.querySelectorAll('.initiative-btn');
+      const hoursSlider = document.getElementById('hoursSlider');
+      const rateSlider = document.getElementById('rateSlider');
+      const hoursValue = document.getElementById('hoursValue');
+      const rateValue = document.getElementById('rateValue');
+      const urgencyStandard = document.getElementById('urgencyStandard');
+      const urgencyAccelerated = document.getElementById('urgencyAccelerated');
+
+      const calcSelectedTitle = document.getElementById('calcSelectedTitle');
+      const outputAnnualSavings = document.getElementById('outputAnnualSavings');
+      const outputFixedFee = document.getElementById('outputFixedFee');
+      const outputPayback = document.getElementById('outputPayback');
+      const outputDelivery = document.getElementById('outputDelivery');
+      const outputUrgencyLabel = document.getElementById('outputUrgencyLabel');
+      const roiGaugeArc = document.getElementById('roiGaugeArc');
+      const gaugePercentText = document.getElementById('gaugePercentText');
+
+      function formatCurrency(num) {
+        return '$' + Math.round(num).toLocaleString('en-US');
+      }
+
+      function animateCalculatorOutputs() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        const startVals = { ...displayVals };
+        const targetVals = {
+          savings: calcState.annualSavings,
+          fee: calcState.fixedFee,
+          payback: parseFloat(calcState.paybackMonths),
+        };
+        const duration = prefersReducedMotion ? 1 : 380;
+        const startTime = performance.now();
+
+        function tick(now) {
+          const t = Math.min((now - startTime) / duration, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          displayVals.savings = startVals.savings + (targetVals.savings - startVals.savings) * ease;
+          displayVals.fee = startVals.fee + (targetVals.fee - startVals.fee) * ease;
+          displayVals.payback = startVals.payback + (targetVals.payback - startVals.payback) * ease;
+
+          outputAnnualSavings.textContent = formatCurrency(displayVals.savings);
+          outputFixedFee.textContent = formatCurrency(displayVals.fee);
+          outputPayback.textContent = `${displayVals.payback.toFixed(1)} mo`;
+
+          if (t < 1) {
+            animFrameId = requestAnimationFrame(tick);
+          }
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      function updateCalculator() {
+        const annualWaste = calcState.hoursWeekly * calcState.hourlyRate * 52;
+        const annualSavings = annualWaste * calcState.efficiency;
+        const isAccel = calcState.urgency === 'accelerated';
+        const deliveryWeeks = isAccel ? Math.max(4, Math.round(calcState.baseWeeks * 0.75)) : calcState.baseWeeks;
+        const estInvestment = isAccel ? Math.round(calcState.baseCost * 1.18) : calcState.baseCost;
+        const rawPayback = annualSavings > 0 ? (estInvestment / annualSavings) * 12 : 12;
+        const paybackMonths = Math.min(18, Math.max(1.2, rawPayback));
+
+        calcState.annualSavings = Math.round(annualSavings);
+        calcState.fixedFee = estInvestment;
+        calcState.paybackMonths = paybackMonths.toFixed(1);
+        calcState.deliveryWeeks = deliveryWeeks;
+
+        calcSelectedTitle.textContent = calcState.initiative;
+        outputDelivery.textContent = `${calcState.deliveryWeeks} wks`;
+        outputUrgencyLabel.textContent = isAccel ? 'Accelerated parallel squad' : 'Standard cadence';
+
+        // Update SVG Efficiency Gauge (0-98% based on ROI ratio)
+        const roiRatio = Math.min(0.98, Math.max(0.32, 1 - paybackMonths / 16));
+        const circumference = 163.36;
+        roiGaugeArc.style.strokeDashoffset = (circumference * (1 - roiRatio)).toFixed(2);
+        gaugePercentText.textContent = `${Math.round(roiRatio * 100)}%`;
+
+        animateCalculatorOutputs();
+      }
+
+      initiativeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          initiativeBtns.forEach((b) => {
+            b.classList.remove('border-2', 'border-obsidian', 'bg-alabaster/70');
+            b.classList.add('border', 'border-hairline', 'bg-white');
+            const dot = b.querySelector('.initiative-dot');
+            if (dot) {
+              dot.classList.remove('bg-forest');
+              dot.classList.add('bg-slate-200');
+            }
+          });
+          btn.classList.remove('border', 'border-hairline', 'bg-white');
+          btn.classList.add('border-2', 'border-obsidian', 'bg-alabaster/70');
+          const activeDot = btn.querySelector('.initiative-dot');
+          if (activeDot) {
+            activeDot.classList.remove('bg-slate-200');
+            activeDot.classList.add('bg-forest');
+          }
+          calcState.initiative = btn.dataset.initiative;
+          calcState.efficiency = parseFloat(btn.dataset.efficiency);
+          calcState.baseWeeks = parseInt(btn.dataset.baseWeeks, 10);
+          calcState.baseCost = parseInt(btn.dataset.baseCost, 10);
+          updateCalculator();
+        });
+      });
+
+      hoursSlider.addEventListener('input', (e) => {
+        calcState.hoursWeekly = parseInt(e.target.value, 10);
+        hoursValue.textContent = calcState.hoursWeekly;
+        updateCalculator();
+      });
+
+      rateSlider.addEventListener('input', (e) => {
+        calcState.hourlyRate = parseInt(e.target.value, 10);
+        rateValue.textContent = calcState.hourlyRate;
+        updateCalculator();
+      });
+
+      urgencyStandard.addEventListener('click', () => {
+        calcState.urgency = 'standard';
+        urgencyStandard.classList.add('bg-white', 'text-obsidian', 'shadow-sm');
+        urgencyStandard.classList.remove('text-slateMuted');
+        urgencyAccelerated.classList.remove('bg-white', 'text-obsidian', 'shadow-sm');
+        urgencyAccelerated.classList.add('text-slateMuted');
+        updateCalculator();
+      });
+
+      urgencyAccelerated.addEventListener('click', () => {
+        calcState.urgency = 'accelerated';
+        urgencyAccelerated.classList.add('bg-white', 'text-obsidian', 'shadow-sm');
+        urgencyAccelerated.classList.remove('text-slateMuted');
+        urgencyStandard.classList.remove('bg-white', 'text-obsidian', 'shadow-sm');
+        urgencyStandard.classList.add('text-slateMuted');
+        updateCalculator();
+      });
+
+      updateCalculator();
+
+      /* -------------------------------------------------------------------
+       * 9. TOAST HELPER
+       * ------------------------------------------------------------------- */
+      const toastEl = document.getElementById('toastNotification');
+      const toastText = document.getElementById('toastText');
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl || !toastText) return;
+        toastText.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. CASE STUDY SPRING MODAL
+       * ------------------------------------------------------------------- */
+      const caseStudiesData = [
+        {
+          industry: 'FINTECH LEDGER',
+          title: 'Kestrel B2B Settlement Gateway',
+          outcome: '+310% Checkout Throughput • 4,800 TPS Peak • 99.99% Uptime',
+          architecture:
+            'Eliminated lock contention in the core ledger using partitioned PostgreSQL tables, idempotent Kafka settlement queues, and edge-cached validation layers. Reduced p99 API latency from 1,420ms down to 68ms.',
+          stack: ['Rust', 'Node.js', 'Kafka', 'PostgreSQL', 'Cloudflare Workers', 'Datadog'],
+          timeline: [
+            'WK 01: Bottleneck profiling, query plan audit & idempotency specification',
+            'WK 02–06: Distributed queue architecture, ledger partitioning & retry engine',
+            'WK 07–08: Chaos engineering, PCI-DSS hardening & synthetic 5,000 TPS stress tests',
+            'WK 09: Phased canary rollout across enterprise merchants',
+          ],
+        },
+        {
+          industry: 'LOGISTICS & FREIGHT',
+          title: 'Vanguard Freight Dispatch Engine',
+          outcome: '$420K/yr Infra & Ops Reduction • 54% Lower Cloud Spend',
+          architecture:
+            'Decomposed a monolithic Windows-hosted ERP into event-driven Node.js & Go services backed by PostgreSQL with read replicas and Redis pub/sub. Automated carrier EDI ingestion eliminated 190 hours/week of manual back-office reconciliation.',
+          stack: ['TypeScript', 'Go', 'PostgreSQL', 'Redis', 'AWS ECS', 'Terraform', 'React'],
+          timeline: [
+            'WK 01–02: Legacy schema audit, EDI mapping & zero-downtime migration blueprint',
+            'WK 03–07: Core dispatch engine, real-time route telemetry & automated billing',
+            'WK 08–10: Shadow-mode parallel run, 3x load testing & SOC2 access controls',
+            'WK 11: Cutover with zero downtime & full repository transfer to internal team',
+          ],
+        },
+        {
+          industry: 'HEALTHCARE SAAS',
+          title: 'Meridian Clinical Audit Core',
+          outcome: '7-Week MVP Launch • 14 Enterprise Pilots • $3.2M Seed Raised',
+          architecture:
+            'Built a multi-tenant RAG document pipeline with strict tenant isolation, citation-level audit trails, and deterministic validation guardrails. Engineered to pass hospital IT security reviews on the first inspection.',
+          stack: ['Next.js', 'Python (FastAPI)', 'pgvector', 'AWS Bedrock', 'Docker', 'Playwright'],
+          timeline: [
+            'WK 01: HIPAA-aligned architecture blueprint & clinical workflow design',
+            'WK 02–05: Document ingestion pipeline, citation viewer & RBAC admin portal',
+            'WK 06: Penetration testing, audit logging & automated E2E test suite',
+            'WK 07: Production deployment & onboarding of first 14 clinic cohorts',
+          ],
+        },
+      ];
+
+      const caseModal = document.getElementById('caseModal');
+      function openCaseModal(index) {
+        const data = caseStudiesData[index];
+        if (!data) return;
+        document.getElementById('modalIndustry').textContent = data.industry;
+        document.getElementById('modalTitle').textContent = data.title;
+        document.getElementById('modalOutcome').textContent = data.outcome;
+        document.getElementById('modalArchitecture').textContent = data.architecture;
+        document.getElementById('modalStack').innerHTML = data.stack
+          .map((t) => `<span class="px-2.5 py-1 rounded-md bg-alabaster border border-hairline font-mono text-xs text-obsidian">${t}</span>`)
+          .join('');
+        document.getElementById('modalTimeline').innerHTML = data.timeline
+          .map((item) => `<li class="flex items-start gap-2"><span class="text-forest font-bold">&rarr;</span><span>${item}</span></li>`)
+          .join('');
+        caseModal.classList.add('open');
+        caseModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeCaseModal() {
+        caseModal.classList.remove('open');
+        caseModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.open-case-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openCaseModal(parseInt(btn.dataset.case, 10)));
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', closeCaseModal);
+      document.getElementById('closeModalSecondary').addEventListener('click', closeCaseModal);
+      document.getElementById('modalCtaLink').addEventListener('click', closeCaseModal);
+      caseModal.addEventListener('click', (e) => { if (e.target === caseModal) closeCaseModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && caseModal.classList.contains('open')) closeCaseModal(); });
+
+      /* -------------------------------------------------------------------
+       * 11. FLUID 3-STEP LEAD CAPTURE FUNNEL
+       * ------------------------------------------------------------------- */
+      const funnelState = {
+        step: 1,
+        focus: 'Custom SaaS / MVP',
+        goal: 'Reduce Operational Costs',
+        budget: '$35k – $75k',
+        timeline: 'Immediate (Within 2 Weeks)',
+        syncedFromCalc: false,
+      };
+
+      const funnelSteps = document.querySelectorAll('.funnel-step');
+      const stepIndicatorText = document.getElementById('stepIndicatorText');
+      const stepPercentText = document.getElementById('stepPercentText');
+      const stepProgressBar = document.getElementById('stepProgressBar');
+      const funnelErrorBox = document.getElementById('funnelErrorBox');
+      const syncedContextBanner = document.getElementById('syncedContextBanner');
+      const syncedContextText = document.getElementById('syncedContextText');
+      const funnelProgressHeader = document.getElementById('funnelProgressHeader');
+      const leadFunnelForm = document.getElementById('leadFunnelForm');
+      const funnelConfirmation = document.getElementById('funnelConfirmation');
+      const funnelCard = document.getElementById('funnelCard');
+
+      const stepLabels = {
+        1: { text: 'STEP 01 OF 03 — PROJECT FOCUS', pct: '33%', width: '33.33%' },
+        2: { text: 'STEP 02 OF 03 — INVESTMENT & TIMELINE', pct: '66%', width: '66.66%' },
+        3: { text: 'STEP 03 OF 03 — CONTACT DETAILS', pct: '100%', width: '100%' },
+      };
+
+      function goToStep(stepNum, direction = 'forward') {
+        funnelState.step = stepNum;
+        funnelErrorBox.classList.add('hidden');
+        funnelSteps.forEach((s) => {
+          s.classList.remove('active', 'slide-in-right', 'slide-in-left');
+          if (parseInt(s.dataset.step, 10) === stepNum) {
+            s.classList.add('active', direction === 'forward' ? 'slide-in-right' : 'slide-in-left');
+          }
+        });
+        const meta = stepLabels[stepNum];
+        stepIndicatorText.textContent = meta.text;
+        stepPercentText.textContent = meta.pct;
+        stepProgressBar.style.width = meta.width;
+      }
+
+      function bindOptionGroup(selector, stateKey) {
+        const buttons = document.querySelectorAll(selector);
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buttons.forEach((b) => {
+              b.classList.remove('is-selected', 'border-2', 'border-obsidian', 'bg-alabaster/70');
+              b.classList.add('border', 'border-hairline', 'bg-white');
+            });
+            btn.classList.remove('border', 'border-hairline', 'bg-white');
+            btn.classList.add('is-selected', 'border-2', 'border-obsidian', 'bg-alabaster/70');
+            funnelState[stateKey] = btn.dataset.value;
+          });
+        });
+      }
+
+      bindOptionGroup('.focus-opt', 'focus');
+      bindOptionGroup('.goal-opt', 'goal');
+      bindOptionGroup('.budget-opt', 'budget');
+      bindOptionGroup('.timeline-opt', 'timeline');
+
+      // Lock In Scope from Calculator -> Sync + Toast + Smooth Scroll
+      document.getElementById('lockInScopeBtn').addEventListener('click', () => {
+        funnelState.focus = calcState.initiative;
+        funnelState.syncedFromCalc = true;
+
+        document.querySelectorAll('.focus-opt').forEach((btn) => {
+          const isMatch = btn.dataset.value === calcState.initiative;
+          btn.classList.toggle('is-selected', isMatch);
+          btn.classList.toggle('border-2', isMatch);
+          btn.classList.toggle('border-obsidian', isMatch);
+          btn.classList.toggle('bg-alabaster/70', isMatch);
+          btn.classList.toggle('border', !isMatch);
+          btn.classList.toggle('border-hairline', !isMatch);
+          btn.classList.toggle('bg-white', !isMatch);
+        });
+
+        syncedContextText.textContent = `${calcState.initiative} • Est. ${formatCurrency(calcState.annualSavings)}/yr ROI • ${calcState.deliveryWeeks} wks`;
+        syncedContextBanner.classList.remove('hidden');
+
+        funnelConfirmation.classList.add('hidden');
+        leadFunnelForm.classList.remove('hidden');
+        funnelProgressHeader.classList.remove('hidden');
+        goToStep(1, 'forward');
+
+        showToast(`Synced: ${calcState.initiative} (${formatCurrency(calcState.annualSavings)}/yr ROI)`);
+        document.getElementById('lead-funnel').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('nextToStep2').addEventListener('click', () => goToStep(2, 'forward'));
+      document.getElementById('backToStep1').addEventListener('click', () => goToStep(1, 'back'));
+      document.getElementById('nextToStep3').addEventListener('click', () => goToStep(3, 'forward'));
+      document.getElementById('backToStep2').addEventListener('click', () => goToStep(2, 'back'));
+
+      // Form Submission with Shake Validation
+      leadFunnelForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('leadName').value.trim();
+        const email = document.getElementById('leadEmail').value.trim();
+        const company = document.getElementById('leadCompany').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!name || !company || !emailRegex.test(email)) {
+          funnelErrorBox.textContent = 'Please provide your full name, a valid work email, and company name.';
+          funnelErrorBox.classList.remove('hidden');
+          funnelCard.classList.remove('animate-shake');
+          void funnelCard.offsetWidth;
+          funnelCard.classList.add('animate-shake');
+          return;
+        }
+
+        funnelErrorBox.classList.add('hidden');
+        document.getElementById('confName').textContent = name;
+        document.getElementById('confEmail').textContent = email;
+        document.getElementById('confCompany').textContent = company;
+        document.getElementById('confFocus').textContent = funnelState.focus;
+        document.getElementById('confGoal').textContent = funnelState.goal;
+        document.getElementById('confBudgetTimeline').textContent = `${funnelState.budget} • ${funnelState.timeline}`;
+        document.getElementById('confRoiContext').textContent = funnelState.syncedFromCalc
+          ? `${formatCurrency(calcState.annualSavings)}/yr (${calcState.paybackMonths} mo payback)`
+          : 'To be modeled in Audit Call';
+
+        leadFunnelForm.classList.add('hidden');
+        funnelProgressHeader.classList.add('hidden');
+        funnelConfirmation.classList.remove('hidden');
+        showToast('Architecture Audit Brief verified & logged.');
+      });
+
+      // One-Click Copy Brief (iframe-safe execCommand)
+      const copyBriefBtn = document.getElementById('copyBriefBtn');
+      const copyBriefLabel = document.getElementById('copyBriefLabel');
+      copyBriefBtn.addEventListener('click', () => {
+        const briefText = [
+          'GorokZQ Architecture Audit Brief',
+          `Company: ${document.getElementById('confCompany').textContent}`,
+          `Contact: ${document.getElementById('confName').textContent} (${document.getElementById('confEmail').textContent})`,
+          `Focus: ${funnelState.focus}`,
+          `Goal: ${funnelState.goal}`,
+          `Scope: ${funnelState.budget} | ${funnelState.timeline}`,
+          `ROI Context: ${document.getElementById('confRoiContext').textContent}`,
+        ].join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = briefText;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          copyBriefLabel.textContent = 'Copied to Clipboard ✓';
+          showToast('Brief copied to clipboard.');
+          setTimeout(() => { copyBriefLabel.textContent = 'Copy Brief Summary'; }, 2400);
+        } catch (err) {
+          copyBriefLabel.textContent = 'Copy Failed';
+        }
+        document.body.removeChild(textarea);
+      });
+
+      document.getElementById('resetFunnelBtn').addEventListener('click', () => {
+        leadFunnelForm.reset();
+        funnelConfirmation.classList.add('hidden');
+        leadFunnelForm.classList.remove('hidden');
+        funnelProgressHeader.classList.remove('hidden');
+        goToStep(1, 'forward');
+      });
+    })();
+  </script>
+</body>
+</html>
