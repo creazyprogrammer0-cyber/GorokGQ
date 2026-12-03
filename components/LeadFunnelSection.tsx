@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, ShieldCheck } from 'lucide-react';
 import { RoiScopeSnapshot, formatCurrency } from '@/lib/gorokzq-data';
 
 const FOCUS_OPTIONS = [
@@ -58,6 +58,7 @@ interface LeadFunnelSectionProps {
 
 interface VerifiedBriefRecord {
   referenceId: string;
+  signatureHash: string;
   name: string;
   email: string;
   company: string;
@@ -88,6 +89,7 @@ export default function LeadFunnelSection({
   const [email, setEmail] = useState<string>('');
   const [company, setCompany] = useState<string>('');
   const [brief, setBrief] = useState<string>('');
+  const [honeypot, setHoneypot] = useState<string>('');
 
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [shakeKey, setShakeKey] = useState<number>(0);
@@ -107,7 +109,7 @@ export default function LeadFunnelSection({
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedCompany = company.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     if (!trimmedName || !trimmedCompany || !emailRegex.test(trimmedEmail)) {
       setErrorMsg(
@@ -127,7 +129,10 @@ export default function LeadFunnelSection({
     try {
       const res = await fetch('/api/audit-brief', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'GorokZQ-Audit-Client',
+        },
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
@@ -138,6 +143,7 @@ export default function LeadFunnelSection({
           timeline,
           brief: brief.trim(),
           roiContext: roiContextStr,
+          website_hp: honeypot,
         }),
       });
 
@@ -151,31 +157,21 @@ export default function LeadFunnelSection({
       }
 
       setVerifiedBrief({
-        referenceId: data.referenceId || 'GZQ-2026-8410',
-        name: trimmedName,
-        email: trimmedEmail,
-        company: trimmedCompany,
-        focus,
-        goal,
-        budget,
-        timeline,
-        roiContext: roiContextStr,
+        referenceId: data.referenceId,
+        signatureHash: data.signatureHash,
+        name: data.brief.name,
+        email: data.brief.email,
+        company: data.brief.company,
+        focus: data.brief.focus,
+        goal: data.brief.goal,
+        budget: data.brief.budget,
+        timeline: data.brief.timeline,
+        roiContext: data.brief.roiContext,
       });
-      onNotify('Architecture Audit Brief verified & logged.');
+      onNotify('Architecture Audit Brief cryptographically verified & logged.');
     } catch {
-      // Fallback client confirmation if offline
-      setVerifiedBrief({
-        referenceId: 'GZQ-2026-8410',
-        name: trimmedName,
-        email: trimmedEmail,
-        company: trimmedCompany,
-        focus,
-        goal,
-        budget,
-        timeline,
-        roiContext: roiContextStr,
-      });
-      onNotify('Architecture Audit Brief verified & logged.');
+      setErrorMsg('Network error while verifying audit brief. Please try again.');
+      setShakeKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
     }
@@ -185,6 +181,7 @@ export default function LeadFunnelSection({
     if (!verifiedBrief) return;
     const briefText = [
       `GorokZQ Architecture Audit Brief [${verifiedBrief.referenceId}]`,
+      `Integrity Signature: ${verifiedBrief.signatureHash}`,
       `Company: ${verifiedBrief.company}`,
       `Contact: ${verifiedBrief.name} (${verifiedBrief.email})`,
       `Focus: ${verifiedBrief.focus}`,
@@ -202,13 +199,13 @@ export default function LeadFunnelSection({
     try {
       document.execCommand('copy');
       setCopied(true);
-      onNotify('Brief copied to clipboard.');
+      onNotify('Signed brief copied to clipboard.');
       setTimeout(() => setCopied(false), 2400);
     } catch {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(briefText);
         setCopied(true);
-        onNotify('Brief copied to clipboard.');
+        onNotify('Signed brief copied to clipboard.');
         setTimeout(() => setCopied(false), 2400);
       }
     }
@@ -220,6 +217,7 @@ export default function LeadFunnelSection({
     setEmail('');
     setCompany('');
     setBrief('');
+    setHoneypot('');
     setVerifiedBrief(null);
     setErrorMsg('');
     setDirection('forward');
@@ -296,6 +294,23 @@ export default function LeadFunnelSection({
               )}
 
               <form onSubmit={handleSubmit} noValidate>
+                {/* Anti-Bot Honeypot Field (visually hidden from humans) */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden"
+                >
+                  <label htmlFor="website_hp">Website</label>
+                  <input
+                    id="website_hp"
+                    name="website_hp"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
                 {/* STEP 1: Project Focus & Primary Goal */}
                 {step === 1 && (
                   <div
@@ -478,6 +493,8 @@ export default function LeadFunnelSection({
                           id="leadName"
                           type="text"
                           required
+                          maxLength={120}
+                          autoComplete="name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Alex Mercer"
@@ -495,6 +512,8 @@ export default function LeadFunnelSection({
                           id="leadEmail"
                           type="email"
                           required
+                          maxLength={160}
+                          autoComplete="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="alex@company.com"
@@ -514,6 +533,8 @@ export default function LeadFunnelSection({
                         id="leadCompany"
                         type="text"
                         required
+                        maxLength={140}
+                        autoComplete="organization"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="Acme Logistics Inc."
@@ -531,6 +552,7 @@ export default function LeadFunnelSection({
                       <textarea
                         id="leadBrief"
                         rows={3}
+                        maxLength={1200}
                         value={brief}
                         onChange={(e) => setBrief(e.target.value)}
                         placeholder="Share any key technical constraints, existing stack, or target launch date..."
@@ -539,15 +561,18 @@ export default function LeadFunnelSection({
                     </div>
 
                     <div className="p-3.5 rounded-xl bg-alabaster border border-hairline mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-mono text-slateMuted">
+                      <span className="inline-flex items-center gap-1 text-obsidian font-semibold">
+                        <ShieldCheck className="w-3.5 h-3.5 text-forest" />
+                        HMAC-SHA256 Signed Brief
+                      </span>
+                      <span className="text-slate-300" aria-hidden="true">
+                        ·
+                      </span>
                       <span>Mutual NDA provided</span>
                       <span className="text-slate-300" aria-hidden="true">
                         ·
                       </span>
                       <span>Response within 4 business hours</span>
-                      <span className="text-slate-300" aria-hidden="true">
-                        ·
-                      </span>
-                      <span>Direct Principal Engineer review</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3">
@@ -566,7 +591,7 @@ export default function LeadFunnelSection({
                       >
                         <span>
                           {submitting
-                            ? 'Logging Audit Brief...'
+                            ? 'Verifying & Signing Brief...'
                             : 'Request Architecture Audit'}
                         </span>
                         <ArrowRight className="w-4 h-4" />
@@ -637,10 +662,16 @@ export default function LeadFunnelSection({
                     {verifiedBrief.budget} · {verifiedBrief.timeline}
                   </span>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex justify-between gap-4 pb-2 border-b border-hairline">
                   <span className="text-slateMuted">EST. ROI CONTEXT</span>
                   <span className="font-semibold text-forest text-right tabular-nums">
                     {verifiedBrief.roiContext}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-slateMuted">INTEGRITY SIGNATURE</span>
+                  <span className="font-semibold text-obsidian text-right tabular-nums">
+                    {verifiedBrief.signatureHash}
                   </span>
                 </div>
               </div>
@@ -657,7 +688,7 @@ export default function LeadFunnelSection({
                     <Copy className="w-4 h-4 text-slateMuted" />
                   )}
                   <span>
-                    {copied ? 'Copied to Clipboard' : 'Copy Brief Summary'}
+                    {copied ? 'Copied to Clipboard' : 'Copy Signed Brief'}
                   </span>
                 </button>
                 <button
