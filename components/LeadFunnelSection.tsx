@@ -1,8 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Copy, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import Script from 'next/script';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  Loader2,
+  ShieldCheck,
+} from 'lucide-react';
 import { RoiScopeSnapshot, formatCurrency } from '@/lib/gorokzq-data';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement | string,
+        options: {
+          sitekey: string;
+          theme?: 'light' | 'dark' | 'auto';
+          size?: 'normal' | 'compact' | 'flexible';
+          callback?: (token: string) => void;
+          'expired-callback'?: () => void;
+          'error-callback'?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+  '1x00000000000000000000AA';
 
 const FOCUS_OPTIONS = [
   'Custom SaaS / MVP',
@@ -91,12 +123,81 @@ export default function LeadFunnelSection({
   const [brief, setBrief] = useState<string>('');
   const [honeypot, setHoneypot] = useState<string>('');
 
+  const [turnstileScriptLoaded, setTurnstileScriptLoaded] =
+    useState<boolean>(false);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [shakeKey, setShakeKey] = useState<number>(0);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [verifiedBrief, setVerifiedBrief] =
     useState<VerifiedBriefRecord | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+
+  // Render Cloudflare Turnstile widget when Step 3 is active
+  useEffect(() => {
+    if (step !== 3 || verifiedBrief) return;
+    const container = turnstileContainerRef.current;
+    if (!container) return;
+
+    const tryRenderWidget = () => {
+      if (!window.turnstile || !turnstileContainerRef.current) return;
+
+      if (turnstileWidgetIdRef.current) {
+        try {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // ignore cleanup errors
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+
+      turnstileContainerRef.current.innerHTML = '';
+      const widgetId = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'light',
+        callback: (token: string) => {
+          setTurnstileToken(token);
+          setErrorMsg('');
+        },
+        'expired-callback': () => {
+          setTurnstileToken('');
+        },
+        'error-callback': () => {
+          setTurnstileToken('');
+        },
+      });
+      turnstileWidgetIdRef.current = widgetId;
+    };
+
+    if (window.turnstile) {
+      tryRenderWidget();
+    }
+
+    return () => {
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // ignore cleanup errors
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [step, verifiedBrief, turnstileScriptLoaded, shakeKey]);
+
+  const resetTurnstile = () => {
+    setTurnstileToken('');
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      try {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+      } catch {
+        // ignore reset error
+      }
+    }
+  };
 
   const navigateStep = (nextStep: 1 | 2 | 3, dir: 'forward' | 'back') => {
     setErrorMsg('');
@@ -119,6 +220,14 @@ export default function LeadFunnelSection({
       return;
     }
 
+    if (!turnstileToken) {
+      setErrorMsg(
+        'Please complete the Cloudflare Turnstile security verification check before submitting.'
+      );
+      setShakeKey((prev) => prev + 1);
+      return;
+    }
+
     setErrorMsg('');
     setSubmitting(true);
 
@@ -127,7 +236,7 @@ export default function LeadFunnelSection({
       : 'To be modeled in Audit Call';
 
     try {
-      const res = await fetch('/api/audit-brief', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -143,6 +252,7 @@ export default function LeadFunnelSection({
           timeline,
           brief: brief.trim(),
           roiContext: roiContextStr,
+          turnstileToken,
           website_hp: honeypot,
         }),
       });
@@ -151,6 +261,7 @@ export default function LeadFunnelSection({
 
       if (!res.ok) {
         setErrorMsg(data.error || 'Please check your required fields.');
+        resetTurnstile();
         setShakeKey((prev) => prev + 1);
         setSubmitting(false);
         return;
@@ -169,12 +280,13 @@ export default function LeadFunnelSection({
         roiContext: data.brief.roiContext,
       });
       onNotify(
-        'Architecture Audit Brief cryptographically verified & logged.'
+        'Architecture Audit Brief verified & delivered to Principal Engineering.'
       );
     } catch {
       setErrorMsg(
-        'Network error while verifying audit brief. Please try again.'
+        'Network error while submitting your audit brief. Please try again.'
       );
+      resetTurnstile();
       setShakeKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
@@ -222,6 +334,7 @@ export default function LeadFunnelSection({
     setCompany('');
     setBrief('');
     setHoneypot('');
+    setTurnstileToken('');
     setVerifiedBrief(null);
     setErrorMsg('');
     setDirection('forward');
@@ -235,6 +348,13 @@ export default function LeadFunnelSection({
       id="lead-funnel"
       className="py-14 sm:py-24 lg:py-28 2xl:py-32 mobile-landscape:py-10 bg-dot-architectural bg-dot-vignette"
     >
+      {/* Official Cloudflare Turnstile Explicit Render Script */}
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        strategy="afterInteractive"
+        onLoad={() => setTurnstileScriptLoaded(true)}
+      />
+
       <div className="relative z-10 max-w-3xl 2xl:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-10 mobile-landscape:mb-5">
           <p className="font-mono text-xs 2xl:text-sm font-semibold text-forest mb-2">
@@ -251,7 +371,6 @@ export default function LeadFunnelSection({
 
         {/* Elevated Funnel Card */}
         <div
-          key={shakeKey}
           className={`bg-white rounded-2xl border border-hairline shadow-card-elevated p-5 sm:p-10 2xl:p-12 mobile-landscape:p-5 ${
             shakeKey > 0 && errorMsg ? 'animate-shake' : ''
           }`}
@@ -292,7 +411,10 @@ export default function LeadFunnelSection({
 
               {/* Inline Validation Error Box */}
               {errorMsg && (
-                <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                <div
+                  role="alert"
+                  className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"
+                >
                   {errorMsg}
                 </div>
               )}
@@ -476,7 +598,7 @@ export default function LeadFunnelSection({
                   </div>
                 )}
 
-                {/* STEP 3: Contact Details */}
+                {/* STEP 3: Contact Details & Cloudflare Turnstile */}
                 {step === 3 && (
                   <div
                     className={
@@ -499,10 +621,11 @@ export default function LeadFunnelSection({
                           required
                           maxLength={120}
                           autoComplete="name"
+                          disabled={submitting}
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Alex Mercer"
-                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors disabled:opacity-60"
                         />
                       </div>
                       <div>
@@ -518,10 +641,11 @@ export default function LeadFunnelSection({
                           required
                           maxLength={160}
                           autoComplete="email"
+                          disabled={submitting}
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="alex@company.com"
-                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors disabled:opacity-60"
                         />
                       </div>
                       <div className="sm:col-span-2 mobile-landscape:col-span-1">
@@ -537,15 +661,16 @@ export default function LeadFunnelSection({
                           required
                           maxLength={140}
                           autoComplete="organization"
+                          disabled={submitting}
                           value={company}
                           onChange={(e) => setCompany(e.target.value)}
                           placeholder="Acme Logistics Inc."
-                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors disabled:opacity-60"
                         />
                       </div>
                     </div>
 
-                    <div className="mb-5 sm:mb-6 mobile-landscape:mb-3">
+                    <div className="mb-4 mobile-landscape:mb-3">
                       <label
                         htmlFor="leadBrief"
                         className="block font-mono text-xs font-semibold text-obsidian mb-1.5"
@@ -556,10 +681,25 @@ export default function LeadFunnelSection({
                         id="leadBrief"
                         rows={3}
                         maxLength={1200}
+                        disabled={submitting}
                         value={brief}
                         onChange={(e) => setBrief(e.target.value)}
                         placeholder="Share any key technical constraints, existing stack, or target launch date..."
-                        className="w-full px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors resize-none"
+                        className="w-full px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors resize-none disabled:opacity-60"
+                      />
+                    </div>
+
+                    {/* Cloudflare Turnstile Widget Container */}
+                    <div className="mb-5 mobile-landscape:mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-alabaster border border-hairline">
+                      <div className="flex items-center gap-2 text-xs text-slateMuted">
+                        <ShieldCheck className="w-4 h-4 text-forest shrink-0" />
+                        <span>
+                          Protected by Cloudflare Turnstile &amp; Zod Validation
+                        </span>
+                      </div>
+                      <div
+                        ref={turnstileContainerRef}
+                        className="min-h-[65px] flex items-center justify-center sm:justify-end"
                       />
                     </div>
 
@@ -581,8 +721,9 @@ export default function LeadFunnelSection({
                     <div className="flex items-center justify-between gap-3">
                       <button
                         type="button"
+                        disabled={submitting}
                         onClick={() => navigateStep(2, 'back')}
-                        className="min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-1.5 px-5 py-3 mobile-landscape:py-2 rounded-xl border border-hairline text-sm mobile-landscape:text-xs font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap"
+                        className="min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-1.5 px-5 py-3 mobile-landscape:py-2 rounded-xl border border-hairline text-sm mobile-landscape:text-xs font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap disabled:opacity-50"
                       >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back</span>
@@ -592,12 +733,17 @@ export default function LeadFunnelSection({
                         disabled={submitting}
                         className="btn-magnetic min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-2 px-6 py-3.5 mobile-landscape:py-2.5 rounded-xl bg-forest text-white text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-btn-obsidian hover:bg-forest-hover disabled:opacity-60 whitespace-nowrap"
                       >
-                        <span>
-                          {submitting
-                            ? 'Verifying & Signing Brief...'
-                            : 'Request Architecture Audit'}
-                        </span>
-                        <ArrowRight className="w-4 h-4" />
+                        {submitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Verifying &amp; Sending Brief...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Request Architecture Audit</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
@@ -614,7 +760,8 @@ export default function LeadFunnelSection({
                   </div>
                   <div>
                     <p className="font-mono text-[11px] font-semibold text-forest">
-                      Brief Logged &amp; Assigned · {verifiedBrief.referenceId}
+                      Brief Delivered &amp; Assigned ·{' '}
+                      {verifiedBrief.referenceId}
                     </p>
                     <h3 className="text-xl font-extrabold text-obsidian">
                       Architecture Audit Brief
@@ -632,8 +779,8 @@ export default function LeadFunnelSection({
                 <span className="font-semibold text-obsidian">
                   {verifiedBrief.name}
                 </span>
-                . A Principal Engineer has been assigned to your request and
-                will reach out to{' '}
+                . Your brief has been dispatched to our Principal Engineering
+                team and we will reach out to{' '}
                 <span className="font-semibold text-obsidian">
                   {verifiedBrief.email}
                 </span>{' '}
