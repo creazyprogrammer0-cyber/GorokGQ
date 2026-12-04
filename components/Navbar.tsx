@@ -14,7 +14,8 @@ export default function Navbar() {
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      const pct =
+        docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
       setScrollPct(pct);
       setScrolled(scrollTop > 36);
     };
@@ -70,32 +71,32 @@ export default function Navbar() {
       {/* Morphing Floating Glassmorphic Header */}
       <header
         className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-          scrolled ? 'pt-2.5 px-3' : ''
+          scrolled ? 'pt-2 mobile-landscape:pt-1 px-2.5 sm:px-4' : ''
         }`}
       >
         <div
           className={`mx-auto transition-all duration-300 backdrop-blur-md ${
             scrolled
-              ? 'max-w-6xl rounded-full bg-white/90 border border-obsidian/10 shadow-nav-pill px-4 sm:px-6'
-              : 'max-w-7xl px-4 sm:px-6 lg:px-8 bg-white/85 border-b border-hairline'
+              ? 'max-w-6xl 2xl:max-w-7xl 3xl:max-w-[88rem] rounded-full bg-white/90 border border-obsidian/10 shadow-nav-pill px-4 sm:px-6 2xl:px-8'
+              : 'arch-container bg-white/85 border-b border-hairline'
           }`}
         >
-          <div className="flex items-center justify-between gap-8 h-16 sm:h-[72px]">
+          <div className="flex items-center justify-between gap-4 sm:gap-8 h-14 sm:h-16 lg:h-[72px] 2xl:h-20 mobile-landscape:h-12">
             {/* Zone 1: Brand Monogram + Wordmark */}
             <a
               href="#"
               className="flex items-center gap-2.5 group focus:outline-none whitespace-nowrap shrink-0"
             >
-              <div className="w-9 h-9 rounded-lg bg-obsidian flex items-center justify-center shadow-sm group-hover:bg-forest transition-colors duration-200">
-                <Hexagon className="w-5 h-5 text-white stroke-[1.8]" />
+              <div className="w-8 h-8 sm:w-9 sm:h-9 mobile-landscape:w-7 mobile-landscape:h-7 rounded-lg bg-obsidian flex items-center justify-center shadow-sm group-hover:bg-forest transition-colors duration-200">
+                <Hexagon className="w-4 h-4 sm:w-5 sm:h-5 mobile-landscape:w-4 mobile-landscape:h-4 text-white stroke-[1.8]" />
               </div>
-              <span className="text-lg font-extrabold tracking-tight text-obsidian leading-none">
+              <span className="text-base sm:text-lg 2xl:text-xl font-extrabold tracking-tight text-obsidian leading-none">
                 GorokZQ
               </span>
             </a>
 
-            {/* Zone 2: Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-slateMuted">
+            {/* Zone 2: Desktop & Tablet Landscape Navigation */}
+            <nav className="hidden md:flex items-center gap-5 lg:gap-8 2xl:gap-10 text-xs lg:text-sm 2xl:text-[15px] font-medium text-slateMuted">
               <a
                 href="#why-gorokzq"
                 className="hover:text-obsidian transition-colors whitespace-nowrap shrink-0"
@@ -129,7 +130,7 @@ export default function Navbar() {
                 onMouseMove={handleMagneticMove}
                 onMouseLeave={handleMagneticLeave}
                 href="#lead-funnel"
-                className="btn-magnetic hidden sm:inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 rounded-full bg-obsidian text-white text-xs sm:text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap shrink-0"
+                className="btn-magnetic hidden sm:inline-flex items-center gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 2xl:px-6 2xl:py-3 mobile-landscape:py-1.5 mobile-landscape:px-3.5 rounded-full bg-obsidian text-white text-xs sm:text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap shrink-0"
               >
                 <span>Book Architecture Audit</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -139,7 +140,7 @@ export default function Navbar() {
                 aria-label="Toggle navigation menu"
                 aria-expanded={drawerOpen}
                 onClick={() => setDrawerOpen((prev) => !prev)}
-                className="lg:hidden w-11 h-11 flex items-center justify-center rounded-xl border border-hairline bg-white text-obsidian hover:bg-alabaster active:scale-95 transition-all"
+                className="md:hidden w-10 h-10 mobile-landscape:w-9 mobile-landscape:h-9 flex items-center justify-center rounded-xl border border-hairline bg-white text-obsidian hover:bg-alabaster active:scale-95 transition-all"
               >
                 {drawerOpen ? (
                   <X className="w-5 h-5" />
@@ -152,27 +153,27 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Spring-Animated Mobile Navigation Drawer */}
+      {/* Spring-Animated Mobile Navigation Drawer (Portrait & Mobile Landscape Responsive) */}
       <div
         aria-hidden={!drawerOpen}
         onClick={(e) => {
           if (e.target === e.currentTarget) setDrawerOpen(false);
         }}
-        className={`fixed inset-0 z-50 lg:hidden bg-obsidian/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`fixed inset-0 z-50 md:hidden bg-obsidian/40 backdrop-blur-sm transition-opacity duration-300 ${
           drawerOpen
             ? 'opacity-100 pointer-events-auto'
             : 'opacity-0 pointer-events-none'
         }`}
       >
         <div
-          className={`ml-auto w-[85vw] max-w-xs h-full bg-white shadow-card-elevated flex flex-col justify-between p-6 overflow-y-auto transition-transform duration-300 ${
+          className={`ml-auto w-[85vw] max-w-xs mobile-landscape:max-w-md h-full bg-white shadow-card-elevated flex flex-col justify-between p-6 mobile-landscape:p-4 overflow-y-auto transition-transform duration-300 ${
             drawerOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           <div>
-            <div className="flex items-center justify-between pb-5 mb-5 border-b border-hairline">
+            <div className="flex items-center justify-between pb-4 mb-4 mobile-landscape:pb-2.5 mobile-landscape:mb-3 border-b border-hairline">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-obsidian flex items-center justify-center">
+                <div className="w-8 h-8 mobile-landscape:w-7 mobile-landscape:h-7 rounded-lg bg-obsidian flex items-center justify-center">
                   <Hexagon className="w-4 h-4 text-white" />
                 </div>
                 <span className="text-base font-extrabold tracking-tight text-obsidian">
@@ -183,13 +184,13 @@ export default function Navbar() {
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setDrawerOpen(false)}
-                className="w-11 h-11 flex items-center justify-center rounded-xl border border-hairline text-slateMuted hover:text-obsidian hover:bg-alabaster"
+                className="w-10 h-10 mobile-landscape:w-8 mobile-landscape:h-8 flex items-center justify-center rounded-xl border border-hairline text-slateMuted hover:text-obsidian hover:bg-alabaster"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <nav className="space-y-2">
+            <nav className="grid grid-cols-1 mobile-landscape:grid-cols-2 gap-2">
               {[
                 { href: '#why-gorokzq', label: 'Why GorokZQ', num: '01' },
                 { href: '#roi-calculator', label: 'ROI Calculator', num: '02' },
@@ -200,7 +201,7 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setDrawerOpen(false)}
-                  className="flex items-center justify-between px-4 py-3.5 min-h-[48px] rounded-xl text-base font-semibold text-obsidian hover:bg-alabaster transition-colors"
+                  className="flex items-center justify-between px-4 py-3.5 mobile-landscape:py-2.5 min-h-[48px] mobile-landscape:min-h-[40px] rounded-xl text-base mobile-landscape:text-sm font-semibold text-obsidian hover:bg-alabaster transition-colors"
                 >
                   <span>{item.label}</span>
                   <span className="font-mono text-xs text-slateMuted tabular-nums">
@@ -211,11 +212,11 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="pt-6 border-t border-hairline space-y-3">
+          <div className="pt-5 mobile-landscape:pt-3 border-t border-hairline space-y-2.5">
             <a
               href="#lead-funnel"
               onClick={() => setDrawerOpen(false)}
-              className="btn-magnetic w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian whitespace-nowrap"
+              className="btn-magnetic w-full min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-3.5 mobile-landscape:py-2 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian whitespace-nowrap"
             >
               <span>Book Architecture Audit</span>
               <ArrowRight className="w-4 h-4" />

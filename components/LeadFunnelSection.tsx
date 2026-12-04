@@ -168,9 +168,13 @@ export default function LeadFunnelSection({
         timeline: data.brief.timeline,
         roiContext: data.brief.roiContext,
       });
-      onNotify('Architecture Audit Brief cryptographically verified & logged.');
+      onNotify(
+        'Architecture Audit Brief cryptographically verified & logged.'
+      );
     } catch {
-      setErrorMsg('Network error while verifying audit brief. Please try again.');
+      setErrorMsg(
+        'Network error while verifying audit brief. Please try again.'
+      );
       setShakeKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
@@ -229,17 +233,17 @@ export default function LeadFunnelSection({
   return (
     <section
       id="lead-funnel"
-      className="py-16 sm:py-28 bg-dot-architectural bg-dot-vignette"
+      className="py-14 sm:py-24 lg:py-28 2xl:py-32 mobile-landscape:py-10 bg-dot-architectural bg-dot-vignette"
     >
-      <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <p className="font-mono text-xs font-semibold text-forest mb-2">
+      <div className="relative z-10 max-w-3xl 2xl:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8 sm:mb-10 mobile-landscape:mb-5">
+          <p className="font-mono text-xs 2xl:text-sm font-semibold text-forest mb-2">
             05. Request Architecture Audit
           </p>
           <h2 className="section-title-fluid font-extrabold tracking-tight text-obsidian">
             Get a fixed-milestone blueprint &amp; ROI projection.
           </h2>
-          <p className="text-sm sm:text-base text-slateMuted mt-3 max-w-xl mx-auto">
+          <p className="text-sm sm:text-base 2xl:text-lg mobile-landscape:text-xs text-slateMuted mt-3 mobile-landscape:mt-1.5 max-w-xl 2xl:max-w-2xl mx-auto">
             Complete the 3-step brief below. A Principal Engineer will review
             your requirements and respond within 4 business hours.
           </p>
@@ -248,14 +252,14 @@ export default function LeadFunnelSection({
         {/* Elevated Funnel Card */}
         <div
           key={shakeKey}
-          className={`bg-white rounded-2xl border border-hairline shadow-card-elevated p-6 sm:p-10 ${
+          className={`bg-white rounded-2xl border border-hairline shadow-card-elevated p-5 sm:p-10 2xl:p-12 mobile-landscape:p-5 ${
             shakeKey > 0 && errorMsg ? 'animate-shake' : ''
           }`}
         >
           {/* Synced Calculator Context Banner */}
           {syncedRoiScope && (
-            <div className="mb-6 p-3.5 rounded-xl bg-forest-soft border border-forest-border flex items-center justify-between gap-3">
-              <div className="text-xs text-forest font-semibold tabular-nums">
+            <div className="mb-5 sm:mb-6 mobile-landscape:mb-4 p-3.5 mobile-landscape:p-2.5 rounded-xl bg-forest-soft border border-forest-border flex items-center justify-between gap-3">
+              <div className="text-xs 2xl:text-sm text-forest font-semibold tabular-nums">
                 {syncedRoiScope.initiative} · Est.{' '}
                 {formatCurrency(syncedRoiScope.annualSavings)}/yr ROI ·{' '}
                 {syncedRoiScope.deliveryWeeks} wks
@@ -269,8 +273,8 @@ export default function LeadFunnelSection({
           {!verifiedBrief ? (
             <>
               {/* 3-Step Visual Progress Bar */}
-              <div className="mb-8">
-                <div className="flex items-center justify-between font-mono text-xs mb-2.5">
+              <div className="mb-7 sm:mb-8 mobile-landscape:mb-4">
+                <div className="flex items-center justify-between font-mono text-xs 2xl:text-sm mb-2.5">
                   <span className="font-semibold text-obsidian">
                     {currentMeta.text}
                   </span>
@@ -294,7 +298,7 @@ export default function LeadFunnelSection({
               )}
 
               <form onSubmit={handleSubmit} noValidate>
-                {/* Anti-Bot Honeypot Field (visually hidden from humans) */}
+                {/* Anti-Bot Honeypot Field */}
                 <div
                   aria-hidden="true"
                   className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden"
@@ -320,11 +324,11 @@ export default function LeadFunnelSection({
                         : 'slide-in-left'
                     }
                   >
-                    <div className="mb-6">
-                      <label className="block text-sm font-bold text-obsidian mb-3">
+                    <div className="mb-6 mobile-landscape:mb-4">
+                      <label className="block text-sm 2xl:text-base font-bold text-obsidian mb-3 mobile-landscape:mb-2">
                         What are we engineering together?
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mobile-landscape:gap-2">
                         {FOCUS_OPTIONS.map((opt) => {
                           const isSelected = focus === opt;
                           return (
@@ -332,7 +336,7 @@ export default function LeadFunnelSection({
                               key={opt}
                               type="button"
                               onClick={() => setFocus(opt)}
-                              className={`flex items-center justify-between text-left p-4 rounded-xl text-sm font-semibold text-obsidian transition-all ${
+                              className={`flex items-center justify-between text-left p-3.5 sm:p-4 mobile-landscape:p-2.5 rounded-xl text-sm 2xl:text-base mobile-landscape:text-xs font-semibold text-obsidian transition-all ${
                                 isSelected
                                   ? 'border-2 border-obsidian bg-alabaster/70'
                                   : 'border border-hairline bg-white hover:border-slate-300'
@@ -354,11 +358,11 @@ export default function LeadFunnelSection({
                       </div>
                     </div>
 
-                    <div className="mb-8">
-                      <label className="block text-sm font-bold text-obsidian mb-3">
+                    <div className="mb-7 sm:mb-8 mobile-landscape:mb-4">
+                      <label className="block text-sm 2xl:text-base font-bold text-obsidian mb-3 mobile-landscape:mb-2">
                         Primary commercial objective:
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 mobile-landscape:grid-cols-3 gap-2.5">
                         {GOAL_OPTIONS.map((opt) => {
                           const isSelected = goal === opt;
                           return (
@@ -366,7 +370,7 @@ export default function LeadFunnelSection({
                               key={opt}
                               type="button"
                               onClick={() => setGoal(opt)}
-                              className={`px-3.5 py-3 rounded-xl text-xs font-semibold text-obsidian transition-all ${
+                              className={`px-3.5 py-3 mobile-landscape:py-2 rounded-xl text-xs 2xl:text-sm font-semibold text-obsidian transition-all ${
                                 isSelected
                                   ? 'border-2 border-obsidian bg-alabaster/70'
                                   : 'border border-hairline bg-white hover:border-slate-300'
@@ -383,7 +387,7 @@ export default function LeadFunnelSection({
                       <button
                         type="button"
                         onClick={() => navigateStep(2, 'forward')}
-                        className="btn-magnetic min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
+                        className="btn-magnetic min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-2 px-6 py-3.5 mobile-landscape:py-2.5 rounded-xl bg-obsidian text-white text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
                       >
                         <span>Continue to Scope &amp; Budget</span>
                         <ArrowRight className="w-4 h-4" />
@@ -401,11 +405,11 @@ export default function LeadFunnelSection({
                         : 'slide-in-left'
                     }
                   >
-                    <div className="mb-6">
-                      <label className="block text-sm font-bold text-obsidian mb-3">
+                    <div className="mb-6 mobile-landscape:mb-4">
+                      <label className="block text-sm 2xl:text-base font-bold text-obsidian mb-3 mobile-landscape:mb-2">
                         Target investment range:
                       </label>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 mobile-landscape:grid-cols-4 gap-3 mobile-landscape:gap-2">
                         {BUDGET_OPTIONS.map((opt) => {
                           const isSelected = budget === opt;
                           return (
@@ -413,7 +417,7 @@ export default function LeadFunnelSection({
                               key={opt}
                               type="button"
                               onClick={() => setBudget(opt)}
-                              className={`p-4 rounded-xl text-sm font-semibold text-obsidian transition-all tabular-nums ${
+                              className={`p-3.5 sm:p-4 mobile-landscape:p-2.5 rounded-xl text-sm 2xl:text-base mobile-landscape:text-xs font-semibold text-obsidian transition-all tabular-nums ${
                                 isSelected
                                   ? 'border-2 border-obsidian bg-alabaster/70'
                                   : 'border border-hairline bg-white hover:border-slate-300'
@@ -426,11 +430,11 @@ export default function LeadFunnelSection({
                       </div>
                     </div>
 
-                    <div className="mb-8">
-                      <label className="block text-sm font-bold text-obsidian mb-3">
+                    <div className="mb-7 sm:mb-8 mobile-landscape:mb-4">
+                      <label className="block text-sm 2xl:text-base font-bold text-obsidian mb-3 mobile-landscape:mb-2">
                         Target kickoff timeline:
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 mobile-landscape:grid-cols-3 gap-2.5">
                         {TIMELINE_OPTIONS.map((opt) => {
                           const isSelected = timeline === opt.value;
                           return (
@@ -438,7 +442,7 @@ export default function LeadFunnelSection({
                               key={opt.value}
                               type="button"
                               onClick={() => setTimeline(opt.value)}
-                              className={`px-3.5 py-3 rounded-xl text-xs font-semibold text-obsidian transition-all ${
+                              className={`px-3.5 py-3 mobile-landscape:py-2 rounded-xl text-xs 2xl:text-sm font-semibold text-obsidian transition-all ${
                                 isSelected
                                   ? 'border-2 border-obsidian bg-alabaster/70'
                                   : 'border border-hairline bg-white hover:border-slate-300'
@@ -455,7 +459,7 @@ export default function LeadFunnelSection({
                       <button
                         type="button"
                         onClick={() => navigateStep(1, 'back')}
-                        className="min-h-[48px] inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-hairline text-sm font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap"
+                        className="min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-1.5 px-5 py-3 mobile-landscape:py-2 rounded-xl border border-hairline text-sm mobile-landscape:text-xs font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap"
                       >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back</span>
@@ -463,7 +467,7 @@ export default function LeadFunnelSection({
                       <button
                         type="button"
                         onClick={() => navigateStep(3, 'forward')}
-                        className="btn-magnetic min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
+                        className="btn-magnetic min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-2 px-6 py-3.5 mobile-landscape:py-2.5 rounded-xl bg-obsidian text-white text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
                       >
                         <span>Continue to Contact Details</span>
                         <ArrowRight className="w-4 h-4" />
@@ -481,7 +485,7 @@ export default function LeadFunnelSection({
                         : 'slide-in-left'
                     }
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 mobile-landscape:grid-cols-3 gap-4 mobile-landscape:gap-3 mb-4 mobile-landscape:mb-3">
                       <div>
                         <label
                           htmlFor="leadName"
@@ -498,7 +502,7 @@ export default function LeadFunnelSection({
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Alex Mercer"
-                          className="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
@@ -517,32 +521,31 @@ export default function LeadFunnelSection({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="alex@company.com"
-                          className="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
+                        />
+                      </div>
+                      <div className="sm:col-span-2 mobile-landscape:col-span-1">
+                        <label
+                          htmlFor="leadCompany"
+                          className="block font-mono text-xs font-semibold text-obsidian mb-1.5"
+                        >
+                          Company Name *
+                        </label>
+                        <input
+                          id="leadCompany"
+                          type="text"
+                          required
+                          maxLength={140}
+                          autoComplete="organization"
+                          value={company}
+                          onChange={(e) => setCompany(e.target.value)}
+                          placeholder="Acme Logistics Inc."
+                          className="w-full min-h-[46px] mobile-landscape:min-h-[40px] px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
 
-                    <div className="mb-4">
-                      <label
-                        htmlFor="leadCompany"
-                        className="block font-mono text-xs font-semibold text-obsidian mb-1.5"
-                      >
-                        Company Name *
-                      </label>
-                      <input
-                        id="leadCompany"
-                        type="text"
-                        required
-                        maxLength={140}
-                        autoComplete="organization"
-                        value={company}
-                        onChange={(e) => setCompany(e.target.value)}
-                        placeholder="Acme Logistics Inc."
-                        className="w-full min-h-[46px] px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors"
-                      />
-                    </div>
-
-                    <div className="mb-6">
+                    <div className="mb-5 sm:mb-6 mobile-landscape:mb-3">
                       <label
                         htmlFor="leadBrief"
                         className="block font-mono text-xs font-semibold text-obsidian mb-1.5"
@@ -556,11 +559,11 @@ export default function LeadFunnelSection({
                         value={brief}
                         onChange={(e) => setBrief(e.target.value)}
                         placeholder="Share any key technical constraints, existing stack, or target launch date..."
-                        className="w-full px-4 py-3 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors resize-none"
+                        className="w-full px-4 py-3 mobile-landscape:py-2 rounded-xl border border-hairline bg-alabaster/60 text-base sm:text-sm text-obsidian placeholder:text-slate-400 focus:bg-white focus:border-obsidian focus:outline-none transition-colors resize-none"
                       />
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-alabaster border border-hairline mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-mono text-slateMuted">
+                    <div className="p-3.5 mobile-landscape:p-2.5 rounded-xl bg-alabaster border border-hairline mb-5 sm:mb-6 mobile-landscape:mb-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-mono text-slateMuted">
                       <span className="inline-flex items-center gap-1 text-obsidian font-semibold">
                         <ShieldCheck className="w-3.5 h-3.5 text-forest" />
                         HMAC-SHA256 Signed Brief
@@ -579,7 +582,7 @@ export default function LeadFunnelSection({
                       <button
                         type="button"
                         onClick={() => navigateStep(2, 'back')}
-                        className="min-h-[48px] inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-hairline text-sm font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap"
+                        className="min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-1.5 px-5 py-3 mobile-landscape:py-2 rounded-xl border border-hairline text-sm mobile-landscape:text-xs font-semibold text-slateMuted hover:text-obsidian hover:bg-alabaster transition-all whitespace-nowrap"
                       >
                         <ArrowLeft className="w-4 h-4" />
                         <span>Back</span>
@@ -587,7 +590,7 @@ export default function LeadFunnelSection({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="btn-magnetic min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-forest text-white text-sm font-semibold shadow-btn-obsidian hover:bg-forest-hover disabled:opacity-60 whitespace-nowrap"
+                        className="btn-magnetic min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center gap-2 px-6 py-3.5 mobile-landscape:py-2.5 rounded-xl bg-forest text-white text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-btn-obsidian hover:bg-forest-hover disabled:opacity-60 whitespace-nowrap"
                       >
                         <span>
                           {submitting

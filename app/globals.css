@@ -1,9 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+@custom-variant mobile-landscape (@media (max-width: 932px) and (max-height: 540px) and (orientation: landscape));
+
 @theme {
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  /* Complete Breakpoint Scale: Mobile -> Mobile Landscape -> Tablet -> Desktop -> Big Screen */
+  --breakpoint-xs: 30rem;    /* 480px */
+  --breakpoint-sm: 40rem;    /* 640px */
+  --breakpoint-md: 48rem;    /* 768px */
+  --breakpoint-lg: 64rem;    /* 1024px */
+  --breakpoint-xl: 80rem;    /* 1280px */
+  --breakpoint-2xl: 96rem;   /* 1536px */
+  --breakpoint-3xl: 112rem;  /* 1792px - Big Screen / Ultra-Wide */
 
   --color-alabaster: #F8F9FB;
   --color-slateSurface: #F1F5F9;
@@ -51,19 +62,75 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fluid Architectural Typography */
+/* Unified Responsive Container across Mobile, Tablet, Desktop & Big Screen */
+.arch-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  max-width: 80rem; /* 1280px baseline */
+}
+
+@media (min-width: 640px) {
+  .arch-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .arch-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .arch-container {
+    max-width: 88rem; /* 1408px for 2xl displays */
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1792px) {
+  .arch-container {
+    max-width: 96rem; /* 1536px for 3xl / 4K big screens */
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+/* Fluid Architectural Typography tuned across all breakpoints + Mobile Landscape */
 .hero-title-fluid {
-  font-size: clamp(2rem, 5.2vw, 3.4rem);
+  font-size: clamp(1.85rem, 4.6vw, 3.85rem);
   line-height: 1.07;
+  text-wrap: balance;
 }
 
 .section-title-fluid {
-  font-size: clamp(1.625rem, 3.6vw, 2.35rem);
-  line-height: 1.15;
+  font-size: clamp(1.5rem, 3.2vw, 2.65rem);
+  line-height: 1.14;
+  text-wrap: balance;
 }
 
 .kpi-value-fluid {
-  font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+  font-size: clamp(1.1rem, 2.2vw, 1.75rem);
+}
+
+/* Dedicated Mobile Landscape Viewport Tuning */
+@media (max-width: 932px) and (max-height: 540px) and (orientation: landscape) {
+  .hero-title-fluid {
+    font-size: clamp(1.55rem, 3.6vw, 2.15rem);
+    line-height: 1.1;
+  }
+  .section-title-fluid {
+    font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  }
+  .kpi-value-fluid {
+    font-size: 1.15rem;
+  }
 }
 
 /* Static CSS Dotted Fallback + Subtle Architectural Texture */

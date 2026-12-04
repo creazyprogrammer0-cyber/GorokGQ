@@ -58,12 +58,10 @@ export default function HeroSection() {
   const [curveDrawn, setCurveDrawn] = useState(false);
   const [activeNode, setActiveNode] = useState<ChartNodeData | null>(null);
 
-  // Rolling KPI Counter state
   const [kpiVelocity, setKpiVelocity] = useState('0.0x');
   const [kpiTco, setKpiTco] = useState('0%');
   const [kpiIp, setKpiIp] = useState('0%');
 
-  // Self-draw curve & animate KPI counters on mount
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
@@ -94,7 +92,6 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Interactive Cursor-Reactive Dotted Matrix Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = sectionRef.current;
@@ -144,6 +141,7 @@ export default function HeroSection() {
     }
 
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', resizeCanvas);
     resizeCanvas();
 
     const renderDots = (time: number) => {
@@ -203,12 +201,12 @@ export default function HeroSection() {
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resizeCanvas);
+      window.removeEventListener('orientationchange', resizeCanvas);
       section.removeEventListener('mousemove', handleMouseMove);
       section.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
-  // 3D Tilt Handlers
   const handleTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const card = tiltCardRef.current;
     if (!card) return;
@@ -249,7 +247,7 @@ export default function HeroSection() {
     <section
       ref={sectionRef}
       id="heroSection"
-      className="bg-dot-architectural bg-dot-vignette pt-12 pb-16 sm:pt-18 sm:pb-24 border-b border-hairline overflow-hidden"
+      className="bg-dot-architectural bg-dot-vignette pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 2xl:pt-24 2xl:pb-28 3xl:pt-28 3xl:pb-32 mobile-landscape:py-6 border-b border-hairline overflow-hidden"
     >
       {/* Interactive Cursor-Reactive Dotted Matrix Canvas */}
       <canvas
@@ -258,18 +256,18 @@ export default function HeroSection() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      <div className="relative z-10 arch-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 mobile-landscape:grid-cols-12 gap-8 sm:gap-10 lg:gap-10 2xl:gap-14 mobile-landscape:gap-6 items-center">
           {/* Left Column: Kinetic Editorial Value Proposition */}
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-slateMuted mb-6">
+          <div className="lg:col-span-6 mobile-landscape:col-span-6">
+            <div className="inline-flex items-center gap-2 text-xs 2xl:text-sm font-mono text-slateMuted mb-5 mobile-landscape:mb-2.5">
               <span>Engineering Capacity</span>
               <span aria-hidden="true">·</span>
               <span className="text-forest font-bold">2 Q1 Slots Open</span>
             </div>
 
             {/* Staggered Clip-Mask Kinetic Headline */}
-            <h1 className="hero-title-fluid font-extrabold tracking-tight text-obsidian mb-6">
+            <h1 className="hero-title-fluid font-extrabold tracking-tight text-obsidian mb-5 mobile-landscape:mb-3">
               <span className="clip-line">
                 <span className="clip-line-inner clip-delay-1">
                   Software engineered
@@ -288,7 +286,7 @@ export default function HeroSection() {
             </h1>
 
             {/* Concise Subheadline */}
-            <p className="text-sm sm:text-base lg:text-lg text-slateMuted leading-relaxed mb-8 max-w-xl">
+            <p className="text-sm sm:text-base lg:text-lg 2xl:text-xl mobile-landscape:text-xs text-slateMuted leading-relaxed mb-7 mobile-landscape:mb-4 max-w-xl 2xl:max-w-2xl">
               GorokZQ partners with funded startups and enterprise leaders to
               architect custom web platforms, modernize legacy systems, and ship
               mission-critical software on fixed-fee milestones with 100% IP
@@ -296,27 +294,27 @@ export default function HeroSection() {
             </p>
 
             {/* Primary Magnetic CTA & Secondary CTA */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-3 2xl:gap-4">
               <a
                 ref={primaryCtaRef}
                 onMouseMove={handleMagneticMove}
                 onMouseLeave={handleMagneticLeave}
                 href="#roi-calculator"
-                className="btn-magnetic min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-obsidian text-white text-sm font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
+                className="btn-magnetic min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 mobile-landscape:px-4 mobile-landscape:py-2 2xl:px-7 2xl:py-4 rounded-xl bg-obsidian text-white text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-btn-obsidian hover:bg-slate-800 whitespace-nowrap"
               >
                 <span>Estimate Project ROI</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#case-studies"
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 text-obsidian border border-hairline text-sm font-semibold shadow-card-subtle hover:border-slate-300 hover:bg-white active:scale-[0.98] transition-all duration-200 whitespace-nowrap"
+                className="min-h-[48px] mobile-landscape:min-h-[40px] inline-flex items-center justify-center gap-2 px-6 py-3.5 mobile-landscape:px-4 mobile-landscape:py-2 2xl:px-7 2xl:py-4 rounded-xl bg-white/95 text-obsidian border border-hairline text-sm 2xl:text-base mobile-landscape:text-xs font-semibold shadow-card-subtle hover:border-slate-300 hover:bg-white active:scale-[0.98] transition-all duration-200 whitespace-nowrap"
               >
                 <span>View Verified Outcomes</span>
               </a>
             </div>
 
             {/* Micro Proof Line */}
-            <div className="mt-8 pt-6 border-t border-hairline flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slateMuted font-mono">
+            <div className="mt-7 pt-5 mobile-landscape:mt-4 mobile-landscape:pt-3 border-t border-hairline flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-2 text-xs 2xl:text-sm mobile-landscape:text-[11px] text-slateMuted font-mono">
               <span className="flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-forest stroke-[2.5]" />
                 Principal-Led Squads
@@ -333,10 +331,10 @@ export default function HeroSection() {
           </div>
 
           {/* Right Column: Interactive 3D Perspective Tilt Telemetry Dashboard */}
-          <div className="lg:col-span-6 tilt-stage relative py-2 sm:py-6">
+          <div className="lg:col-span-6 mobile-landscape:col-span-6 tilt-stage relative py-2 sm:py-5 mobile-landscape:py-1">
             {/* Floating Satellite Micro-Card A */}
-            <div className="satellite-a hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -top-1 right-0 xl:-right-2 z-30">
-              <div className="font-mono text-[11px]">
+            <div className="satellite-a hidden md:flex mobile-landscape:hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -top-1 right-0 xl:-right-2 z-30">
+              <div className="font-mono text-[11px] 2xl:text-xs">
                 <span className="font-bold text-obsidian">
                   Milestone 02 Shipped
                 </span>
@@ -347,9 +345,9 @@ export default function HeroSection() {
             </div>
 
             {/* Floating Satellite Micro-Card B */}
-            <div className="satellite-b hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -bottom-1 left-0 xl:-left-3 z-30">
+            <div className="satellite-b hidden md:flex mobile-landscape:hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-hairline shadow-card-elevated absolute -bottom-1 left-0 xl:-left-3 z-30">
               <ShieldCheck className="w-3.5 h-3.5 text-forest" />
-              <span className="font-mono text-[11px] font-semibold text-obsidian">
+              <span className="font-mono text-[11px] 2xl:text-xs font-semibold text-obsidian">
                 Zero Hidden Fees · Fixed Scope
               </span>
             </div>
@@ -359,69 +357,69 @@ export default function HeroSection() {
               ref={tiltCardRef}
               onMouseMove={handleTiltMove}
               onMouseLeave={handleTiltLeave}
-              className="tilt-card bg-white rounded-2xl border border-hairline shadow-card-elevated p-5 sm:p-7"
+              className="tilt-card bg-white rounded-2xl border border-hairline shadow-card-elevated p-4 sm:p-6 lg:p-7 2xl:p-9 mobile-landscape:p-4"
             >
               <div className="tilt-glare" aria-hidden="true" />
 
               {/* Telemetry Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 mobile-landscape:pb-2.5 mobile-landscape:mb-3 border-b border-hairline">
                 <div>
-                  <p className="font-mono text-[11px] text-slateMuted">
+                  <p className="font-mono text-[11px] 2xl:text-xs text-slateMuted">
                     GorokZQ Telemetry · Audited FY26
                   </p>
-                  <h2 className="text-sm sm:text-base font-bold text-obsidian mt-0.5">
+                  <h2 className="text-sm sm:text-base 2xl:text-lg font-bold text-obsidian mt-0.5">
                     Engineering Velocity &amp; ROI Delta
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-forest">
+                <span className="font-mono text-[11px] 2xl:text-xs font-semibold text-forest">
                   96.4% On-Time
                 </span>
               </div>
 
               {/* 3 Live Rolling KPI Tiles */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
-                <div className="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
-                  <p className="font-mono text-[10px] text-slateMuted">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 2xl:gap-4 mb-5 mobile-landscape:mb-3">
+                <div className="p-2.5 sm:p-3.5 2xl:p-4 mobile-landscape:p-2 rounded-xl bg-alabaster border border-hairline">
+                  <p className="font-mono text-[10px] 2xl:text-xs text-slateMuted">
                     Velocity
                   </p>
-                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-1 tabular-nums">
+                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-0.5 tabular-nums">
                     {kpiVelocity}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] 2xl:text-xs text-forest font-semibold mt-0.5">
                     Faster ship
                   </p>
                 </div>
-                <div className="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
-                  <p className="font-mono text-[10px] text-slateMuted">
+                <div className="p-2.5 sm:p-3.5 2xl:p-4 mobile-landscape:p-2 rounded-xl bg-alabaster border border-hairline">
+                  <p className="font-mono text-[10px] 2xl:text-xs text-slateMuted">
                     Lower TCO
                   </p>
-                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-1 tabular-nums">
+                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-0.5 tabular-nums">
                     {kpiTco}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] 2xl:text-xs text-forest font-semibold mt-0.5">
                     vs. agencies
                   </p>
                 </div>
-                <div className="p-2.5 sm:p-3.5 rounded-xl bg-alabaster border border-hairline">
-                  <p className="font-mono text-[10px] text-slateMuted">
+                <div className="p-2.5 sm:p-3.5 2xl:p-4 mobile-landscape:p-2 rounded-xl bg-alabaster border border-hairline">
+                  <p className="font-mono text-[10px] 2xl:text-xs text-slateMuted">
                     IP Rights
                   </p>
-                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-1 tabular-nums">
+                  <p className="kpi-value-fluid font-extrabold text-obsidian mt-0.5 tabular-nums">
                     {kpiIp}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-forest font-semibold mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] 2xl:text-xs text-forest font-semibold mt-0.5">
                     Day-1 owned
                   </p>
                 </div>
               </div>
 
               {/* Interactive Self-Drawing SVG Chart with Hover & Tap Tooltips */}
-              <div className="rounded-xl border border-hairline bg-white p-3.5 sm:p-4 mb-5 relative">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-obsidian">
+              <div className="rounded-xl border border-hairline bg-white p-3 sm:p-4 2xl:p-5 mobile-landscape:p-2.5 mb-4 mobile-landscape:mb-3 relative">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span className="font-mono text-[10px] sm:text-[11px] 2xl:text-xs font-semibold text-obsidian">
                     Cumulative ROI Lift (Tap / hover nodes)
                   </span>
-                  <div className="flex items-center gap-3 font-mono text-[10px]">
+                  <div className="flex items-center gap-3 font-mono text-[10px] 2xl:text-xs">
                     <span className="text-forest font-semibold">
                       — GorokZQ
                     </span>
@@ -437,7 +435,7 @@ export default function HeroSection() {
                     className="absolute z-30 pointer-events-none px-3 py-2 rounded-lg bg-obsidian text-white shadow-card-elevated font-mono text-[10px] leading-relaxed transition-all duration-150"
                     style={{
                       left: `${Math.min(62, Math.max(4, (activeNode.cx / 440) * 100 - 18))}%`,
-                      top: '36px',
+                      top: '34px',
                     }}
                   >
                     <div className="text-forest-live font-bold mb-0.5">
@@ -452,7 +450,6 @@ export default function HeroSection() {
                   className="w-full h-auto overflow-visible"
                   aria-label="Interactive engineering velocity chart"
                 >
-                  {/* Gridlines */}
                   <line
                     x1="0"
                     y1="24"
@@ -486,7 +483,6 @@ export default function HeroSection() {
                     strokeWidth="1"
                   />
 
-                  {/* Agency Baseline Curve */}
                   <path
                     d="M 14 122 C 95 117, 175 108, 255 98 C 335 90, 385 85, 426 80"
                     fill="none"
@@ -495,7 +491,6 @@ export default function HeroSection() {
                     strokeDasharray="4 4"
                   />
 
-                  {/* Soft Area Fill */}
                   <defs>
                     <linearGradient
                       id="emeraldAreaGrad"
@@ -521,7 +516,6 @@ export default function HeroSection() {
                     fill="url(#emeraldAreaGrad)"
                   />
 
-                  {/* Self-Drawing GorokZQ Curve */}
                   <path
                     className={`svg-draw-path ${curveDrawn ? 'drawn' : ''}`}
                     d="M 14 122 C 84 108, 152 76, 228 52 C 302 29, 366 19, 426 12"
@@ -531,7 +525,6 @@ export default function HeroSection() {
                     strokeLinecap="round"
                   />
 
-                  {/* Interactive Hover/Tap Nodes */}
                   {CHART_NODES.map((node) => (
                     <g
                       key={node.id}
@@ -561,7 +554,6 @@ export default function HeroSection() {
                     </g>
                   ))}
 
-                  {/* X-Axis Labels */}
                   <text
                     x="14"
                     y="142"
@@ -616,25 +608,25 @@ export default function HeroSection() {
               </div>
 
               {/* Telemetry Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-xs 2xl:text-sm">
                 <span className="font-semibold text-obsidian">
                   96.4% On-Time Milestone Delivery
                 </span>
-                <span className="font-mono text-[11px] text-slateMuted tabular-nums">
+                <span className="font-mono text-[11px] 2xl:text-xs text-slateMuted tabular-nums">
                   48 Prod Launches
                 </span>
               </div>
             </div>
 
-            {/* Mobile-Only Tidy 2-Column Sub-Grid for Satellite Proof Cards (< 768px) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 md:hidden">
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-hairline shadow-card-subtle">
+            {/* Mobile & Mobile Landscape Sub-Grid for Satellite Proof Cards */}
+            <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5 mt-3 md:hidden mobile-landscape:grid">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-hairline shadow-card-subtle">
                 <span className="font-mono text-[11px] text-obsidian font-semibold">
                   Milestone 02{' '}
                   <span className="text-forest">· -14d ahead</span>
                 </span>
               </div>
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-hairline shadow-card-subtle">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-hairline shadow-card-subtle">
                 <ShieldCheck className="w-3.5 h-3.5 text-forest shrink-0" />
                 <span className="font-mono text-[11px] font-semibold text-obsidian">
                   Zero Hidden Fees · Fixed

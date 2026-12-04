@@ -3,9 +3,12 @@ import * as React from "react"
 const MOBILE_BREAKPOINT = 768
 
 function subscribe(callback: () => void) {
-  const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
-  mql.addEventListener("change", callback)
-  return () => mql.removeEventListener("change", callback)
+  window.addEventListener("resize", callback)
+  window.addEventListener("orientationchange", callback)
+  return () => {
+    window.removeEventListener("resize", callback)
+    window.removeEventListener("orientationchange", callback)
+  }
 }
 
 function getSnapshot() {
@@ -19,4 +22,3 @@ function getServerSnapshot() {
 export function useIsMobile() {
   return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
-
