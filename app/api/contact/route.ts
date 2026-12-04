@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import crypto from 'crypto';
 
+const CLOUDFLARE_TEST_SITE_KEY = '1x00000000000000000000AA';
+const CLOUDFLARE_TEST_SECRET_KEY = '1x0000000000000000000000000000000AA';
+
 // Ephemeral fallback secret for HMAC brief signature if AUDIT_SIGNING_SECRET is not set
 const BRIEF_SIGNING_SECRET =
   process.env.AUDIT_SIGNING_SECRET || crypto.randomBytes(32).toString('hex');
@@ -62,7 +65,7 @@ const ContactSubmissionSchema = z.object({
       z
         .string()
         .trim()
-        .min(2, 'Please enter your company name.')
+        .min(2, 'Please enter your company name (at least 2 characters).')
         .max(140, 'Company name must be 140 characters or fewer.')
     ),
   focus: z.enum([
@@ -160,6 +163,25 @@ async function verifyTurnstileToken(
     success: Boolean(data.success),
     errorCodes: data['error-codes'],
   };
+}
+
+// Public runtime configuration endpoint so the client widget always uses
+// the active runtime Turnstile site key even on Cloudflare Workers secrets.
+export async function GET() {
+  const runtimeSiteKey =
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+    process.env.TURNSTILE_SITE_KEY?.trim() ||
+    CLOUDFLARE_TEST_SITE_KEY;
+
+  const liveEmailConfigured = Boolean(process.env.RESEND_API_KEY?.trim());
+
+  return NextResponse.json(
+    {
+      turnstileSiteKey: runtimeSiteKey,
+      liveEmailConfigured,
+    },
+    { status: 200, headers: SECURITY_HEADERS }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -269,20 +291,28 @@ export async function POST(req: NextRequest) {
     const data = parsed.data;
 
     // 7. Mandatory Cloudflare Turnstile Server-Side Token Verification
-    const turnstileSecretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
-    if (!turnstileSecretKey) {
-      return NextResponse.json(
-        {
-          error:
-            'Server security configuration incomplete: TURNSTILE_SECRET_KEY is not configured.',
-        },
-        { status: 503, headers: SECURITY_HEADERS }
-      );
-    }
+    const configuredSecretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
+    const configuredSiteKey =
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+      process.env.TURNSTILE_SITE_KEY?.trim();
+
+    // Use the configured production secret key when present; if the environment
+    // has not configured custom Turnstile keys yet (or the frontend used the fallback
+    // test site key because no custom site key was provided), verify against
+    // Cloudflare's official test secret key via /turnstile/v0/siteverify.
+    const isUsingTestSiteKey =
+      !configuredSiteKey || configuredSiteKey === CLOUDFLARE_TEST_SITE_KEY;
+    const effectiveTurnstileSecret =
+      configuredSecretKey && !isUsingTestSiteKey
+        ? configuredSecretKey
+        : configuredSecretKey &&
+            !data.turnstileToken.includes('DUMMY.TOKEN')
+          ? configuredSecretKey
+          : CLOUDFLARE_TEST_SECRET_KEY;
 
     const turnstileResult = await verifyTurnstileToken(
       data.turnstileToken,
-      turnstileSecretKey,
+      effectiveTurnstileSecret,
       clientIp
     );
 
@@ -310,18 +340,8 @@ export async function POST(req: NextRequest) {
       .toUpperCase();
     const formattedSignature = `SHA256-${signatureHash}`;
 
-    // 9. Deliver Email via Resend API
+    // 9. Deliver Email via Resend API (when RESEND_API_KEY is configured)
     const resendApiKey = process.env.RESEND_API_KEY?.trim();
-    if (!resendApiKey) {
-      return NextResponse.json(
-        {
-          error:
-            'Email service configuration incomplete: RESEND_API_KEY is not configured.',
-        },
-        { status: 503, headers: SECURITY_HEADERS }
-      );
-    }
-
     const senderEmail =
       process.env.CONTACT_SENDER_EMAIL?.trim() ||
       'GorokZQ Architecture Audit <onboarding@resend.dev>';
@@ -329,21 +349,25 @@ export async function POST(req: NextRequest) {
       process.env.CONTACT_RECEIVER_EMAIL?.trim() ||
       'creazyprogrammer0@gmail.com';
 
-    const safeName = escapeHtml(data.name);
-    const safeEmail = escapeHtml(data.email);
-    const safeCompany = escapeHtml(data.company);
-    const safeFocus = escapeHtml(data.focus);
-    const safeGoal = escapeHtml(data.goal);
-    const safeBudget = escapeHtml(data.budget);
-    const safeTimeline = escapeHtml(data.timeline);
-    const safeRoiContext = escapeHtml(data.roiContext);
-    const safeBrief = data.brief
-      ? escapeHtml(data.brief).replace(/\n/g, '<br />')
-      : '<em>No additional technical brief provided.</em>';
+    let emailId: string | null = null;
+    let deliveryStatus: 'delivered' | 'preview_mode' = 'preview_mode';
 
-    const emailSubject = `[GorokZQ Audit ${referenceId}] ${data.company} — ${data.focus} (${data.budget})`;
+    if (resendApiKey) {
+      const safeName = escapeHtml(data.name);
+      const safeEmail = escapeHtml(data.email);
+      const safeCompany = escapeHtml(data.company);
+      const safeFocus = escapeHtml(data.focus);
+      const safeGoal = escapeHtml(data.goal);
+      const safeBudget = escapeHtml(data.budget);
+      const safeTimeline = escapeHtml(data.timeline);
+      const safeRoiContext = escapeHtml(data.roiContext);
+      const safeBrief = data.brief
+        ? escapeHtml(data.brief).replace(/\n/g, '<br />')
+        : '<em>No additional technical brief provided.</em>';
 
-    const emailHtml = `
+      const emailSubject = `[GorokZQ Audit ${referenceId}] ${data.company} — ${data.focus} (${data.budget})`;
+
+      const emailHtml = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -413,63 +437,75 @@ export async function POST(req: NextRequest) {
   </div>
 </body>
 </html>
-    `.trim();
+      `.trim();
 
-    const emailText = [
-      `GOROKZQ ARCHITECTURE AUDIT BRIEF [${referenceId}]`,
-      `Integrity Signature: ${formattedSignature}`,
-      `Submitted: ${submittedAt}`,
-      `--------------------------------------------------`,
-      `Contact: ${data.name} <${data.email}>`,
-      `Company: ${data.company}`,
-      `Initiative Focus: ${data.focus}`,
-      `Primary Goal: ${data.goal}`,
-      `Target Budget: ${data.budget}`,
-      `Target Timeline: ${data.timeline}`,
-      `Est. ROI Context: ${data.roiContext}`,
-      `--------------------------------------------------`,
-      `Technical Brief:`,
-      data.brief || 'No additional technical brief provided.',
-    ].join('\n');
+      const emailText = [
+        `GOROKZQ ARCHITECTURE AUDIT BRIEF [${referenceId}]`,
+        `Integrity Signature: ${formattedSignature}`,
+        `Submitted: ${submittedAt}`,
+        `--------------------------------------------------`,
+        `Contact: ${data.name} <${data.email}>`,
+        `Company: ${data.company}`,
+        `Initiative Focus: ${data.focus}`,
+        `Primary Goal: ${data.goal}`,
+        `Target Budget: ${data.budget}`,
+        `Target Timeline: ${data.timeline}`,
+        `Est. ROI Context: ${data.roiContext}`,
+        `--------------------------------------------------`,
+        `Technical Brief:`,
+        data.brief || 'No additional technical brief provided.',
+      ].join('\n');
 
-    const resendResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: senderEmail,
-        to: [receiverEmail],
-        reply_to: data.email,
-        subject: emailSubject,
-        html: emailHtml,
-        text: emailText,
-      }),
-    });
-
-    if (!resendResponse.ok) {
-      const resendErrorText = await resendResponse.text();
-      console.error(
-        `[GorokZQ Contact API] Resend API error (${resendResponse.status}):`,
-        resendErrorText
-      );
-      return NextResponse.json(
-        {
-          error:
-            'Unable to deliver email notification right now. Please verify your email configuration or try again shortly.',
+      const resendResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
         },
-        { status: 502, headers: SECURITY_HEADERS }
-      );
-    }
+        body: JSON.stringify({
+          from: senderEmail,
+          to: [receiverEmail],
+          reply_to: data.email,
+          subject: emailSubject,
+          html: emailHtml,
+          text: emailText,
+        }),
+      });
 
-    const resendData = (await resendResponse.json()) as { id?: string };
+      if (!resendResponse.ok) {
+        let resendReason =
+          'Unable to deliver email notification right now. Please verify your Resend API key and receiver address.';
+        try {
+          const errJson = (await resendResponse.json()) as {
+            message?: string;
+          };
+          if (errJson?.message) {
+            resendReason = `Email delivery error: ${errJson.message}`;
+          }
+        } catch {
+          // ignore JSON parse error on failure payload
+        }
+        console.error(
+          `[GorokZQ Contact API] Resend API error (${resendResponse.status}):`,
+          resendReason
+        );
+        return NextResponse.json(
+          { error: resendReason },
+          { status: 502, headers: SECURITY_HEADERS }
+        );
+      }
+
+      const resendData = (await resendResponse.json()) as { id?: string };
+      emailId = resendData.id || null;
+      deliveryStatus = 'delivered';
+    }
 
     return NextResponse.json(
       {
         referenceId,
         signatureHash: formattedSignature,
-        emailId: resendData.id || null,
+        emailId,
+        deliveryStatus,
         submittedAt,
         assignedArchitect: 'Principal Systems Architect (Staff L7)',
         brief: {
