@@ -33,9 +33,8 @@ declare global {
   }
 }
 
-const DEFAULT_TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
-  '1x00000000000000000000AA';
+const BUILD_TIME_TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || '';
 
 const FOCUS_OPTIONS = [
   'Custom SaaS / MVP',
@@ -95,7 +94,7 @@ interface LeadFunnelSectionProps {
 interface VerifiedBriefRecord {
   referenceId: string;
   signatureHash: string;
-  deliveryStatus: 'delivered' | 'preview_mode';
+  emailId: string;
   name: string;
   email: string;
   company: string;
@@ -133,7 +132,10 @@ export default function LeadFunnelSection({
   >(null);
 
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>(
-    DEFAULT_TURNSTILE_SITE_KEY
+    BUILD_TIME_TURNSTILE_SITE_KEY
+  );
+  const [siteKeyResolved, setSiteKeyResolved] = useState<boolean>(
+    Boolean(BUILD_TIME_TURNSTILE_SITE_KEY)
   );
   const [turnstileScriptLoaded, setTurnstileScriptLoaded] =
     useState<boolean>(false);
@@ -149,31 +151,34 @@ export default function LeadFunnelSection({
     useState<VerifiedBriefRecord | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
-  // Discover live runtime Turnstile site key from server (supports Cloudflare Worker secrets)
+  // Discover live runtime Turnstile site key from server (supports Cloudflare Worker env vars)
   useEffect(() => {
     let active = true;
-    fetch('/api/contact', { method: 'GET' })
+    fetch('/api/contact', { method: 'GET', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { turnstileSiteKey?: string } | null) => {
-        if (
-          active &&
-          data?.turnstileSiteKey &&
-          data.turnstileSiteKey.trim().length > 0
-        ) {
-          setTurnstileSiteKey(data.turnstileSiteKey.trim());
+        if (!active) return;
+        const runtimeKey = data?.turnstileSiteKey?.trim() || '';
+        if (runtimeKey) {
+          setTurnstileSiteKey(runtimeKey);
         }
+        setSiteKeyResolved(true);
       })
       .catch(() => {
-        // Keep default build-time or test Turnstile site key
+        if (active) {
+          setSiteKeyResolved(true);
+        }
       });
     return () => {
       active = false;
     };
   }, []);
 
-  // Render Cloudflare Turnstile widget when Step 3 is active
+  // Render Cloudflare Turnstile widget when Step 3 is active and site key is resolved
   useEffect(() => {
-    if (step !== 3 || verifiedBrief) return;
+    if (step !== 3 || verifiedBrief || !siteKeyResolved || !turnstileSiteKey) {
+      return;
+    }
 
     let pollTimer: ReturnType<typeof setInterval> | null = null;
     let isMounted = true;
@@ -250,7 +255,13 @@ export default function LeadFunnelSection({
         turnstileWidgetIdRef.current = null;
       }
     };
-  }, [step, verifiedBrief, turnstileScriptLoaded, turnstileSiteKey]);
+  }, [
+    step,
+    verifiedBrief,
+    turnstileScriptLoaded,
+    siteKeyResolved,
+    turnstileSiteKey,
+  ]);
 
   const resetTurnstile = () => {
     setTurnstileToken('');
@@ -342,7 +353,8 @@ export default function LeadFunnelSection({
         error?: string;
         referenceId?: string;
         signatureHash?: string;
-        deliveryStatus?: 'delivered' | 'preview_mode';
+        emailId?: string;
+        deliveryStatus?: string;
         brief?: {
           name: string;
           email: string;
@@ -361,10 +373,16 @@ export default function LeadFunnelSection({
         data = null;
       }
 
-      if (!res.ok || !data?.referenceId || !data?.brief) {
+      if (
+        !res.ok ||
+        data?.deliveryStatus !== 'delivered' ||
+        !data?.emailId ||
+        !data?.referenceId ||
+        !data?.brief
+      ) {
         setErrorMsg(
           data?.error ||
-            `Submission failed (HTTP ${res.status}). Please verify your details and try again.`
+            `Submission could not be delivered (HTTP ${res.status}). Please verify your details and try again.`
         );
         resetTurnstile();
         setShakeKey((prev) => prev + 1);
@@ -375,7 +393,7 @@ export default function LeadFunnelSection({
       setVerifiedBrief({
         referenceId: data.referenceId,
         signatureHash: data.signatureHash || 'SHA256-VERIFIED',
-        deliveryStatus: data.deliveryStatus || 'delivered',
+        emailId: data.emailId,
         name: data.brief.name,
         email: data.brief.email,
         company: data.brief.company,
@@ -386,9 +404,7 @@ export default function LeadFunnelSection({
         roiContext: data.brief.roiContext,
       });
       onNotify(
-        data.deliveryStatus === 'delivered'
-          ? 'Architecture Audit Brief verified & emailed to Principal Engineering.'
-          : 'Architecture Audit Brief verified & signed.'
+        'Architecture Audit Brief verified & emailed to Principal Engineering.'
       );
     } catch {
       setErrorMsg(
@@ -463,6 +479,7 @@ export default function LeadFunnelSection({
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onLoad={() => setTurnstileScriptLoaded(true)}
+        onReady={() => setTurnstileScriptLoaded(true)}
       />
 
       <div className="relative z-10 max-w-3xl 2xl:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -890,10 +907,21 @@ export default function LeadFunnelSection({
                         </span>
                       </div>
                       <div className="flex flex-col items-center sm:items-end gap-1.5">
-                        <div
-                          ref={turnstileContainerRef}
-                          className="min-h-[65px] flex items-center justify-center sm:justify-end"
-                        />
+                        {!siteKeyResolved ? (
+                          <div className="min-h-[65px] flex items-center justify-center sm:justify-end text-xs font-mono text-slateMuted">
+                            Initializing security check...
+                          </div>
+                        ) : !turnstileSiteKey ? (
+                          <div className="min-h-[65px] flex items-center justify-center sm:justify-end text-xs font-semibold text-red-600">
+                            Security verification widget unavailable
+                            (missing site key).
+                          </div>
+                        ) : (
+                          <div
+                            ref={turnstileContainerRef}
+                            className="min-h-[65px] flex items-center justify-center sm:justify-end"
+                          />
+                        )}
                         {turnstileError && (
                           <button
                             type="button"
@@ -1025,9 +1053,7 @@ export default function LeadFunnelSection({
                 <div className="flex justify-between gap-4 pb-2 border-b border-hairline">
                   <span className="text-slateMuted">DELIVERY CHANNEL</span>
                   <span className="font-semibold text-forest text-right">
-                    {verifiedBrief.deliveryStatus === 'delivered'
-                      ? 'Resend API → Gmail (Reply-To Active)'
-                      : 'Turnstile Verified (Preview Mode)'}
+                    Email Dispatched (Reply-To Active)
                   </span>
                 </div>
                 <div className="flex justify-between gap-4">

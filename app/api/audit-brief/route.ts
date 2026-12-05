@@ -1,1 +1,1 @@
-export { GET, POST } from '@/app/api/contact/route';
+export { dynamic, GET, POST } from '@/app/api/contact/route';
