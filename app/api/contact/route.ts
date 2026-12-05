@@ -279,6 +279,115 @@ async function verifyTurnstileToken(
   }
 }
 
+interface GoogleSheetsLeadPayload {
+  submissionId: string;
+  leadId: string;
+  submittedAt: string;
+  name: string;
+  email: string;
+  company: string;
+  focus: string;
+  goal: string;
+  budget: string;
+  timeline: string;
+  roiContext: string;
+  subject: string;
+  message: string;
+  source: string;
+  status: string;
+  emailId: string;
+  integritySignature: string;
+}
+
+function isValidAppsScriptWebhookUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    return (
+      parsed.hostname === 'script.google.com' ||
+      parsed.hostname === 'script.googleusercontent.com'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Syncs a verified lead to Google Sheets via Google Apps Script Web App.
+ * Runs server-to-server after Resend delivery and catches all errors gracefully
+ * so spreadsheet issues never disrupt email notifications or form confirmation.
+ */
+async function syncLeadToGoogleSheets(
+  payload: GoogleSheetsLeadPayload
+): Promise<boolean> {
+  const webhookUrl = getRuntimeEnv('GOOGLE_SHEETS_WEBHOOK_URL');
+  const sharedSecret = getRuntimeEnv('GOOGLE_SHEETS_SHARED_SECRET');
+
+  if (!webhookUrl || !sharedSecret) {
+    console.warn(
+      `[GorokZQ Contact API] Google Sheets sync skipped for ${payload.leadId}: GOOGLE_SHEETS_WEBHOOK_URL or GOOGLE_SHEETS_SHARED_SECRET is not configured.`
+    );
+    return false;
+  }
+
+  if (!isValidAppsScriptWebhookUrl(webhookUrl)) {
+    console.error(
+      `[GorokZQ Contact API] Google Sheets sync aborted for ${payload.leadId}: GOOGLE_SHEETS_WEBHOOK_URL must be an HTTPS script.google.com URL.`
+    );
+    return false;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+
+  try {
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      redirect: 'follow',
+      body: JSON.stringify({
+        secret: sharedSecret,
+        ...payload,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      console.error(
+        `[GorokZQ Contact API] Google Sheets Apps Script returned HTTP ${response.status} for ${payload.leadId}.`
+      );
+      return false;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.toLowerCase().includes('application/json')) {
+      const result = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (result.ok === false) {
+        console.error(
+          `[GorokZQ Contact API] Google Sheets Apps Script rejected ${payload.leadId}:`,
+          result.error || 'Unknown error'
+        );
+        return false;
+      }
+    }
+
+    return true;
+  } catch (err) {
+    console.error(
+      `[GorokZQ Contact API] Google Sheets sync failed for ${payload.leadId}:`,
+      err instanceof Error ? err.message : err
+    );
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * Public runtime config endpoint.
  * Exposes ONLY the public Turnstile site key.
@@ -458,7 +567,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 9. Generate Cryptographic Reference ID & HMAC-SHA256 Audit Signature
+    // 9. Generate Cryptographic Submission ID, Reference ID & HMAC-SHA256 Audit Signature
+    const submissionId = globalThis.crypto.randomUUID();
     const refNumber = generateRandomSixDigits();
     const referenceId = `GZQ-2026-${refNumber}`;
     const submittedAt = new Date().toISOString();
@@ -641,6 +751,27 @@ export async function POST(req: NextRequest) {
         { status: 502, headers: SECURITY_HEADERS }
       );
     }
+
+    // 11. Sync Lead to Google Sheets via Apps Script Web App (non-blocking for email success)
+    await syncLeadToGoogleSheets({
+      submissionId,
+      leadId: referenceId,
+      submittedAt,
+      name: data.name,
+      email: data.email,
+      company: data.company,
+      focus: data.focus,
+      goal: data.goal,
+      budget: data.budget,
+      timeline: data.timeline,
+      roiContext: data.roiContext,
+      subject: emailSubject,
+      message: data.brief || 'No additional technical brief provided.',
+      source: 'GorokZQ Website Contact Form',
+      status: 'New',
+      emailId: resendData.id,
+      integritySignature: formattedSignature,
+    });
 
     return NextResponse.json(
       {
