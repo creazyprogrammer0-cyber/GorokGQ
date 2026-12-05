@@ -18,12 +18,39 @@ const SECURITY_HEADERS = {
 };
 
 /**
+ * Reads the Cloudflare Workers execution context env bindings exposed by
+ * @opennextjs/cloudflare (without requiring a compile-time dependency).
+ */
+function getCloudflareEnv(): Record<string, unknown> | undefined {
+  try {
+    const cfContextSymbol = Symbol.for('__cloudflare-context__');
+    const cfContext = (globalThis as unknown as Record<symbol, unknown>)[
+      cfContextSymbol
+    ] as { env?: Record<string, unknown> } | undefined;
+    return cfContext?.env;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Dynamically reads runtime environment variables and Cloudflare Worker secrets
- * inside the request lifecycle so Next.js does not inline build-time undefined values.
+ * from both Cloudflare's Worker env bindings and Node.js process.env so Next.js
+ * never inlines build-time undefined values.
  */
 function getRuntimeEnv(key: string): string {
-  const value = process.env[key];
-  return typeof value === 'string' ? value.trim() : '';
+  const cfEnv = getCloudflareEnv();
+  const cfVal = cfEnv?.[key];
+  if (typeof cfVal === 'string' && cfVal.trim().length > 0) {
+    return cfVal.trim();
+  }
+
+  const procVal = process.env[key];
+  if (typeof procVal === 'string' && procVal.trim().length > 0) {
+    return procVal.trim();
+  }
+
+  return '';
 }
 
 function sanitizeControlChars(str: string): string {
@@ -254,11 +281,13 @@ async function verifyTurnstileToken(
 
 /**
  * Public runtime config endpoint.
- * Exposes ONLY the public Turnstile site key and boolean readiness status.
+ * Exposes ONLY the public Turnstile site key.
  * Private secrets and email addresses are never returned to the client.
  */
 export async function GET() {
-  const turnstileSiteKey = getRuntimeEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
+  const turnstileSiteKey =
+    getRuntimeEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY') ||
+    getRuntimeEnv('TURNSTILE_SITE_KEY');
 
   if (!turnstileSiteKey) {
     console.error(
